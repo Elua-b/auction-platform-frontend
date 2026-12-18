@@ -4,12 +4,12 @@ export const HeroSection = ({ heroImage }: { heroImage: string }) => {
   return (
     <section className="relative overflow-hidden pt-12">
       {/* Westpac Curved Red Background */}
-      <div className="absolute inset-x-0 top-0 h-[85%] bg-[#D32F2F] bg-curved z-0"></div>
+      <div className="absolute inset-x-0 top-0 h-[85%] bg-primary bg-curved z-0"></div>
       
       <div className="container mx-auto px-4 relative z-10">
         <div className="flex flex-wrap items-center">
           <div className="w-full lg:w-3/5 py-20 lg:py-32 pr-0 lg:pr-20">
-            <h1 className="text-5xl md:text-8xl font-black text-white leading-[1] mb-8 tracking-tight">
+            <h1 className="text-5xl md:text-8xl text-white leading-[1] mb-8">
               Auctions for <br />
               Personal
             </h1>

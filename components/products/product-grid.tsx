@@ -47,7 +47,7 @@ export default function ProductGrid({
   if (products.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-slate-400 text-lg">No products found</p>
+        <p className="text-muted-foreground text-lg">No products found</p>
       </div>
     )
   }
@@ -60,9 +60,9 @@ export default function ProductGrid({
 
         return (
           <Link key={product.id} href={`/auction/${product.id}`}>
-            <Card className="h-full bg-slate-800 border-slate-700 overflow-hidden hover:border-amber-500 transition-all duration-300 cursor-pointer group">
+            <Card className="h-full bg-card border-border rounded-2xl overflow-hidden hover:border-primary/30 hover:shadow-lg hover:shadow-foreground/5 transition-all duration-300 cursor-pointer group">
               {/* Image */}
-              <div className="relative h-40 bg-gradient-to-br from-slate-700 to-slate-900 overflow-hidden">
+              <div className="relative h-40 bg-gradient-to-br from-primary to-ink overflow-hidden">
                 {product.image ? (
                   <img
                     src={product.image || "/placeholder.svg"}
@@ -71,7 +71,7 @@ export default function ProductGrid({
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <Zap className="w-8 h-8 text-amber-500 opacity-50" />
+                    <Zap className="w-8 h-8 text-white/40" />
                   </div>
                 )}
 
@@ -80,10 +80,10 @@ export default function ProductGrid({
                   <Badge
                     className={`absolute top-2 right-2 ${
                       auction.status === 'ACTIVE'
-                        ? 'bg-green-600 hover:bg-green-700'
+                        ? 'bg-success text-white hover:bg-success'
                         : auction.status === 'UPCOMING'
-                          ? 'bg-blue-600 hover:bg-blue-700'
-                          : 'bg-gray-600 hover:bg-gray-700'
+                          ? 'bg-accent text-accent-foreground hover:bg-accent'
+                          : 'bg-muted text-muted-foreground hover:bg-muted'
                     }`}
                   >
                     {auction.status}
@@ -96,10 +96,10 @@ export default function ProductGrid({
                     e.preventDefault()
                     onToggleWatchlist(product.id)
                   }}
-                  className="absolute top-2 left-2 p-2 rounded-full bg-black/50 hover:bg-black/70 transition"
+                  className="absolute top-2 left-2 p-2 rounded-full bg-ink/50 hover:bg-ink/70 transition"
                 >
                   <Heart
-                    className={`w-5 h-5 ${isWishlisted ? 'fill-red-500 text-red-500' : 'text-white'}`}
+                    className={`w-5 h-5 ${isWishlisted ? 'fill-white text-white' : 'text-white'}`}
                   />
                 </button>
               </div>
@@ -112,16 +112,16 @@ export default function ProductGrid({
                 </Badge>
 
                 {/* Title */}
-                <h3 className="font-semibold text-white group-hover:text-amber-500 transition text-sm line-clamp-2">
+                <h3 className="font-sans text-base font-medium text-foreground group-hover:text-primary transition line-clamp-2">
                   {product.title}
                 </h3>
 
                 {/* Description */}
-                <p className="text-xs text-slate-400 line-clamp-2">{product.description}</p>
+                <p className="text-xs text-muted-foreground line-clamp-2">{product.description}</p>
 
                 {/* Timing Info */}
                 {auction && (
-                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="w-3 h-3" />
                     <span>
                       Ends{' '}
@@ -133,9 +133,9 @@ export default function ProductGrid({
                 )}
 
                 {/* Price */}
-                <div className="pt-2 border-t border-slate-700">
-                  <p className="text-xs text-slate-400">Starting Price</p>
-                  <p className="text-lg font-bold text-amber-500">{formatCurrency(product.startingPrice)}</p>
+                <div className="pt-2 border-t border-border">
+                  <p className="text-xs text-muted-foreground">Starting Price</p>
+                  <p className="text-lg font-semibold text-primary">{formatCurrency(product.startingPrice)}</p>
                 </div>
 
                 {/* CTA Button */}
@@ -144,7 +144,7 @@ export default function ProductGrid({
                     e.preventDefault()
                     router.push(`/auction/${product.id}`)
                   }}
-                  className="w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold text-sm mt-2"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm mt-2"
                 >
                   {auction?.status === 'ACTIVE' ? 'Bid Now' : 'View Details'}
                 </Button>

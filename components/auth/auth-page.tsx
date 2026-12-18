@@ -1,7 +1,6 @@
 'use client'
 
 import React from "react"
-import Image from 'next/image'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
@@ -67,66 +66,61 @@ export default function AuthPage({ initialTab = 'login' }: AuthPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
       
       <main className="flex-1 flex items-center justify-center p-4 md:p-8">
         <div className="w-full max-w-[480px]">
 
-          {/* Logo Brand */}
-          <div className="flex justify-center mb-10">
-            <div className="relative h-20 w-64">
-              <Image 
-                src="/assets/images/image.png" 
-                alt="CUNGURA Logo" 
-                fill
-                className="object-contain"
-              />
-            </div>
+          {/* Heading */}
+          <div className="mb-8 text-center">
+            <p className="eyebrow mb-3">Welcome to Cungura</p>
+            <h1 className="text-4xl md:text-5xl">Bid with confidence.</h1>
+            <p className="mt-3 text-sm text-muted-foreground">Sign in to your account or create a new one to start bidding.</p>
           </div>
 
           {/* Auth Card */}
-          <Card className="bg-white border-none shadow-2xl rounded-sm overflow-hidden p-0">
+          <Card className="overflow-hidden rounded-3xl border border-border bg-card p-0 shadow-xl shadow-foreground/5">
             <Tabs defaultValue={initialTab} className="w-full">
-              <TabsList className="w-full bg-slate-50 p-0 h-16 rounded-none grid grid-cols-2 divide-x divide-white">
-                <TabsTrigger value="login" className="h-full font-black uppercase tracking-[0.2em] text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary transition-all rounded-none border-t-2 border-transparent data-[state=active]:border-primary shadow-none">
+              <div className="px-8 pt-8 md:px-12"><TabsList className="grid h-12 w-full grid-cols-2 rounded-full bg-secondary p-1">
+                <TabsTrigger value="login" className="h-full rounded-full text-sm font-medium text-muted-foreground transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                   Sign In
                 </TabsTrigger>
-                <TabsTrigger value="register" className="h-full font-black uppercase tracking-[0.2em] text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary transition-all rounded-none border-t-2 border-transparent data-[state=active]:border-primary shadow-none">
+                <TabsTrigger value="register" className="h-full rounded-full text-sm font-medium text-muted-foreground transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                   Create Agent
                 </TabsTrigger>
-              </TabsList>
+              </TabsList></div>
 
               {/* Login Tab */}
               <TabsContent value="login" className="p-8 md:p-12 space-y-8 animate-in fade-in duration-300">
                 {error && (
-                  <Alert variant="destructive" className="bg-red-50 border-red-100 text-[#e35b5a] rounded-none">
+                  <Alert variant="destructive" className="rounded-xl border-destructive/20 bg-destructive/5 text-destructive">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertDescription className="text-[10px] font-black uppercase tracking-widest">{error}</AlertDescription>
+                    <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
                   </Alert>
                 )}
 
                 <form onSubmit={handleLogin} className="space-y-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Email</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Email</label>
                     <Input
                       type="email"
                       placeholder="email@protocol.com"
                       value={loginForm.email}
                       onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                      className="bg-slate-50 border-none rounded-none py-6 font-black text-[11px] tracking-widest placeholder:text-slate-200"
+                      className="h-12 rounded-xl border border-border bg-secondary/50 px-4 text-sm placeholder:text-muted-foreground/60 focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                       required
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Password</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Password</label>
                     <Input
                       type="password"
                       placeholder="••••••••"
                       value={loginForm.password}
                       onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                      className="bg-slate-50 border-none rounded-none py-6 tracking-widest"
+                      className="h-12 rounded-xl border border-border bg-secondary/50 px-4 text-sm placeholder:text-muted-foreground/60 focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary tracking-widest"
                       required
                     />
                   </div>
@@ -134,7 +128,7 @@ export default function AuthPage({ initialTab = 'login' }: AuthPageProps) {
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full bg-primary hover:bg-slate-800 text-white font-black uppercase tracking-[0.2em] text-[10px] h-14 rounded-none shadow-lg shadow-primary/20 transition-all mt-4"
+                    className="mt-2 h-12 w-full gap-2 text-sm font-medium shadow-lg shadow-primary/15"
                   >
                     {isLoading ? 'Synchronizing...' : (
                       <>
@@ -146,19 +140,19 @@ export default function AuthPage({ initialTab = 'login' }: AuthPageProps) {
                 </form>
 
                 <div className="flex items-center gap-4 py-4">
-                   <div className="h-px flex-1 bg-slate-50"></div>
-                   <span className="text-[8px] font-black text-slate-300 uppercase tracking-widest">or</span>
-                   <div className="h-px flex-1 bg-slate-50"></div>
+                   <div className="h-px flex-1 bg-border"></div>
+                   <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">or</span>
+                   <div className="h-px flex-1 bg-border"></div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                    <div className="flex flex-col items-center gap-2 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all cursor-not-allowed">
-                      <ShieldCheck className="w-6 h-6 text-slate-400" />
-                      <span className="text-[8px] font-black uppercase tracking-widest">Registry ID</span>
+                      <ShieldCheck className="w-6 h-6 text-muted-foreground" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wider">Registry ID</span>
                    </div>
                    <div className="flex flex-col items-center gap-2 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all cursor-not-allowed">
-                      <Zap className="w-6 h-6 text-slate-400" />
-                      <span className="text-[8px] font-black uppercase tracking-widest">Biometrics</span>
+                      <Zap className="w-6 h-6 text-muted-foreground" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wider">Biometrics</span>
                    </div>
                 </div>
               </TabsContent>
@@ -166,51 +160,51 @@ export default function AuthPage({ initialTab = 'login' }: AuthPageProps) {
               {/* Register Tab */}
               <TabsContent value="register" className="p-8 md:p-12 space-y-8 animate-in fade-in duration-300">
                 {error && (
-                  <Alert variant="destructive" className="bg-red-50 border-red-100 text-[#e35b5a] rounded-none">
+                  <Alert variant="destructive" className="rounded-xl border-destructive/20 bg-destructive/5 text-destructive">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertDescription className="text-[10px] font-black uppercase tracking-widest">{error}</AlertDescription>
+                    <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
                   </Alert>
                 )}
 
                 <form onSubmit={handleRegister} className="space-y-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Agent Name</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Agent Name</label>
                     <Input
                       type="text"
                       placeholder="Full Name"
                       value={registerForm.name}
                       onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
-                      className="bg-slate-50 border-none rounded-none py-6 font-black text-[11px] tracking-widest placeholder:text-slate-200"
+                      className="h-12 rounded-xl border border-border bg-secondary/50 px-4 text-sm placeholder:text-muted-foreground/60 focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                       required
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Email</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Email</label>
                     <Input
                       type="email"
                       placeholder="email@protocol.com"
                       value={registerForm.email}
                       onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
-                      className="bg-slate-50 border-none rounded-none py-6 font-black text-[11px] tracking-widest placeholder:text-slate-200"
+                      className="h-12 rounded-xl border border-border bg-secondary/50 px-4 text-sm placeholder:text-muted-foreground/60 focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                       required
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Password</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Password</label>
                     <Input
                       type="password"
                       placeholder="••••••••"
                       value={registerForm.password}
                       onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
-                      className="bg-slate-50 border-none rounded-none py-6 tracking-widest"
+                      className="h-12 rounded-xl border border-border bg-secondary/50 px-4 text-sm placeholder:text-muted-foreground/60 focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary tracking-widest"
                       required
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Operational Role</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Operational Role</label>
                     <select
                       value={registerForm.userType}
                       onChange={(e) =>
@@ -219,7 +213,7 @@ export default function AuthPage({ initialTab = 'login' }: AuthPageProps) {
                           userType: e.target.value as 'BUYER' | 'SELLER',
                         })
                       }
-                      className="w-full bg-slate-50 border-none rounded-none h-12 px-4 font-black uppercase tracking-widest text-[10px] appearance-none cursor-pointer focus:ring-1 focus:ring-primary outline-none"
+                      className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-border bg-secondary/50 px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     >
                       <option value="BUYER">Buyer (Investor)</option>
                       <option value="SELLER">Seller (Authority)</option>
@@ -229,7 +223,7 @@ export default function AuthPage({ initialTab = 'login' }: AuthPageProps) {
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full bg-primary hover:bg-slate-800 text-white font-black uppercase tracking-[0.2em] text-[10px] h-14 rounded-none shadow-lg shadow-primary/20 transition-all mt-4"
+                    className="mt-2 h-12 w-full gap-2 text-sm font-medium shadow-lg shadow-primary/15"
                   >
                     {isLoading ? 'Registering Agent...' : (
                       <>
@@ -245,7 +239,7 @@ export default function AuthPage({ initialTab = 'login' }: AuthPageProps) {
 
           {/* Footer */}
           <div className="mt-12 text-center">
-             <p className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">
+             <p className="text-xs text-muted-foreground">
                © 2026 CUNGURA Protocol. All Rights Reserved.
              </p>
           </div>

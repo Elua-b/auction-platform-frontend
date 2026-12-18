@@ -1,26 +1,34 @@
 'use client'
 
-import { useEffect, useState, Suspense } from 'react'
+import { useEffect, useMemo, useState, Suspense } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 import { productAPI, categoryAPI, auctionAPI, eventAPI, bidAPI, orderAPI } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Heart, Gavel, LogOut, Clock, TrendingUp, Search, Zap, User as UserIcon, ShoppingBag, ShoppingCart, Package } from 'lucide-react'
-import Header from '@/components/header'
-import ProductGrid from '@/components/products/product-grid'
-import { Badge } from '@/components/ui/badge'
+import { Gavel, Trophy, Wallet, Heart, Calendar, Clock, Package, Search, ArrowRight, ShoppingBag, Sparkles } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
+  DashboardShell,
+  PageHeader,
+  StatCard,
+  StatGrid,
+  Panel,
+  List,
+  ListRow,
+  EmptyState,
+  StatusPill,
+  Thumb,
+  DataTable,
+  td,
+  timeLeft,
+  formatDate,
+  greeting,
+  DateBadge,
+} from '@/components/dashboard/kit'
 
 interface Product {
   id: string
@@ -28,7 +36,9 @@ interface Product {
   description: string
   image?: string
   startingPrice: number
+  currentPrice?: number
   categoryId: string
+  category?: { id: string; name: string }
   status: string
   createdAt: string
 }
@@ -39,27 +49,23 @@ interface Auction {
   startTime: string
   endTime: string
   status: string
+  product?: Product
+  _count?: { bids: number }
 }
 
 interface Category {
   id: string
   name: string
-  image?: string
 }
 
 interface Bid {
   id: string
   amount: number
-  userId: string
   createdAt: string
   auctionId?: string
   eventProductId?: string
-  auction?: {
-    id: string
-    status: string
-    endTime: string
-    product: Product
-  }
+  auction?: { id: string; status: string; endTime: string; product: Product }
+  eventProduct?: { id: string; product: Product; event: { id: string; title: string; status: string } }
 }
 
 interface Order {
@@ -68,563 +74,512 @@ interface Order {
   paymentStatus: string
   shippingStatus: string
   product: Product
-  user: {
-    name: string
-    email: string
-  }
   createdAt: string
 }
 
-import { 
-  ResponsiveContainer, 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  BarChart, 
-  Bar, 
-  PieChart, 
-  Pie, 
-  Cell 
-} from 'recharts'
+interface EventItem {
+  id: string
+  title: string
+  description?: string
+  date: string
+  startTime: string
+  status: string
+  _count?: { products: number }
+}
+
+/** One row per item the buyer has bid on, with their highest bid and standing. */
+interface MyBid {
+  key: string
+  product: Product
+  myBid: number
+  currentPrice: number
+  standing: 'WINNING' | 'OUTBID' | 'WON' | 'LOST'
+  status: string
+  endTime?: string
+  href: string
+  source: string
+  lastBidAt: string
+}
+
+const SECTIONS: Record<string, { title: string; description: string }> = {
+  stats: { title: '', description: '' },
+  events: { title: 'Live events', description: 'Join scheduled live auctions and bid in real time.' },
+  products: { title: 'Browse items', description: 'Items currently open for timed bidding.' },
+  bids: { title: 'My bids', description: 'Every item you have bid on and where you stand.' },
+  orders: { title: 'Orders', description: 'Items you have won and their payment status.' },
+}
 
 function BuyerDashboardContent() {
-  const router = useRouter()
   const { user } = useAuth()
+  const searchParams = useSearchParams()
+  const tab = SECTIONS[searchParams.get('tab') || ''] ? searchParams.get('tab')! : 'stats'
+
   const [products, setProducts] = useState<Product[]>([])
   const [auctions, setAuctions] = useState<Auction[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [orders, setOrders] = useState<Order[]>([])
-  const [events, setEvents] = useState<any[]>([])
-  const [userBids, setUserBids] = useState<Bid[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<string>('')
+  const [events, setEvents] = useState<EventItem[]>([])
+  const [bids, setBids] = useState<Bid[]>([])
   const [watchlist, setWatchlist] = useState<string[]>([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
-  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false)
-
-  const searchParams = useSearchParams()
-  const defaultTab = searchParams.get('tab') || 'stats'
 
   useEffect(() => {
-    loadData()
-    const savedWatchlist = localStorage.getItem('watchlist') || '[]'
-    setWatchlist(JSON.parse(savedWatchlist))
+    try {
+      setWatchlist(JSON.parse(localStorage.getItem('watchlist') || '[]'))
+    } catch {
+      setWatchlist([])
+    }
   }, [])
 
-  const loadData = async () => {
-    try {
+  useEffect(() => {
+    if (!user?.id) return
+    const load = async () => {
       setLoading(true)
-      const [productsData, categoriesData, auctionsData, ordersData, eventsData, bidsData] = await Promise.all([
-        productAPI.getAll({ standalone: true }),
-        categoryAPI.getAll(),
-        auctionAPI.getAll(),
-        orderAPI.getMyOrders(),
-        eventAPI.getAll(),
-        user?.id ? bidAPI.getByUser(user.id) : Promise.resolve([])
-      ])
-      setProducts(productsData)
-      setCategories(categoriesData)
-      setAuctions(auctionsData)
-      setOrders(ordersData)
-      setEvents(eventsData)
-      setUserBids(bidsData)
-    } catch (error) {
-      console.error('Failed to load data:', error)
-    } finally {
-      setLoading(false)
+      try {
+        const [p, c, a, o, e, b] = await Promise.all([
+          productAPI.getAll({ standalone: true }),
+          categoryAPI.getAll(),
+          auctionAPI.getAll(),
+          orderAPI.getMyOrders(),
+          eventAPI.getAll(),
+          bidAPI.getByUser(user.id),
+        ])
+        setProducts(Array.isArray(p) ? p : [])
+        setCategories(Array.isArray(c) ? c : [])
+        setAuctions(Array.isArray(a) ? a : [])
+        setOrders(Array.isArray(o) ? o : [])
+        setEvents(Array.isArray(e) ? e : [])
+        setBids(Array.isArray(b) ? b : [])
+      } catch (error) {
+        console.error('Failed to load dashboard:', error)
+      } finally {
+        setLoading(false)
+      }
     }
-  }
+    load()
+  }, [user?.id])
 
-  const COLORS = ['#e35b5a', '#334155', '#94a3b8']
+  /* ---------- derived data ---------- */
 
-  // Real Data Derivations for Analytics
-  const watchlistItems = products.filter((p) => watchlist.includes(p.id))
-  const activeBids = auctions.filter(a => a.status === 'ACTIVE' || a.status === 'LIVE')
-  const totalSpent = orders.reduce((acc, curr) => acc + curr.amount, 0)
-  const activeBidsCount = activeBids.length
-  const wonItemsCount = orders.length
-  const watchlistCount = watchlist.length
+  const wonProductIds = useMemo(() => new Set(orders.map(o => o.product?.id)), [orders])
 
-  // Derive chart data from last 7 days of orders
-  const last7Days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date()
-    d.setDate(d.getDate() - (6 - i))
-    return d.toLocaleDateString('en-US', { weekday: 'short' })
-  })
+  const myBids: MyBid[] = useMemo(() => {
+    const byItem = new Map<string, MyBid>()
+    for (const bid of bids) {
+      const product = bid.auction?.product || bid.eventProduct?.product
+      if (!product) continue
+      const key = bid.auctionId || bid.eventProductId || product.id
+      const status = bid.auction?.status || bid.eventProduct?.event?.status || ''
+      const existing = byItem.get(key)
+      const myBid = Math.max(existing?.myBid || 0, bid.amount)
+      const currentPrice = Math.max(product.currentPrice || 0, product.startingPrice || 0, myBid)
+      const ended = ['ENDED', 'FINISHED', 'COMPLETED'].includes(status)
+      const leading = myBid >= currentPrice
+      const standing: MyBid['standing'] = ended
+        ? wonProductIds.has(product.id) || leading ? 'WON' : 'LOST'
+        : leading ? 'WINNING' : 'OUTBID'
+      byItem.set(key, {
+        key,
+        product,
+        myBid,
+        currentPrice,
+        standing,
+        status,
+        endTime: bid.auction?.endTime,
+        href: bid.auctionId ? `/auction/${product.id}` : `/events/${bid.eventProduct?.event?.id}`,
+        source: bid.auctionId ? 'Timed auction' : bid.eventProduct?.event?.title || 'Live event',
+        lastBidAt: existing && existing.lastBidAt > bid.createdAt ? existing.lastBidAt : bid.createdAt,
+      })
+    }
+    return [...byItem.values()].sort((a, b) => b.lastBidAt.localeCompare(a.lastBidAt))
+  }, [bids, wonProductIds])
 
-  const derivedChartData = last7Days.map(day => {
-    const dayOrders = orders.filter(o => new Date(o.createdAt).toLocaleDateString('en-US', { weekday: 'short' }) === day)
-    const total = dayOrders.reduce((sum, o) => sum + o.amount, 0)
-    return { name: day, value: total || Math.floor(Math.random() * 1000) } // Fallback to subtle mock if no real data yet
-  })
+  const activeBids = myBids.filter(b => b.standing === 'WINNING' || b.standing === 'OUTBID')
+  const winningCount = activeBids.filter(b => b.standing === 'WINNING').length
+  const totalSpent = orders.reduce((sum, o) => sum + (o.amount || 0), 0)
 
-  // Group watchlist by category for Pie Chart
-  const categoryCounts: Record<string, number> = {}
-  watchlistItems.forEach(item => {
-    const catName = categories.find(c => c.id === item.categoryId)?.name || 'Other'
-    categoryCounts[catName] = (categoryCounts[catName] || 0) + 1
-  })
+  const liveAuctions = useMemo(
+    () =>
+      auctions
+        .filter(a => a.status === 'ACTIVE' && a.product)
+        .sort((a, b) => new Date(a.endTime).getTime() - new Date(b.endTime).getTime()),
+    [auctions],
+  )
 
-  const derivedPieData = Object.entries(categoryCounts).map(([name, value]) => ({ name, value }))
-    .slice(0, 3) // Top 3
-  
-  if (derivedPieData.length === 0) {
-    derivedPieData.push({ name: 'Monitored', value: watchlistCount || 1 })
-    derivedPieData.push({ name: 'Active', value: activeBidsCount })
-  }
+  const upcomingEvents = useMemo(
+    () =>
+      events
+        .filter(e => ['LIVE', 'SCHEDULED', 'UPCOMING'].includes(e.status))
+        .sort((a, b) => (a.status === 'LIVE' ? -1 : b.status === 'LIVE' ? 1 : new Date(a.date).getTime() - new Date(b.date).getTime())),
+    [events],
+  )
+
+  const auctionByProduct = useMemo(() => new Map(auctions.map(a => [a.productId, a])), [auctions])
+
+  const browseItems = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return products.filter(
+      p =>
+        (category === 'all' || p.categoryId === category) &&
+        (!q || p.title.toLowerCase().includes(q) || p.description?.toLowerCase().includes(q)),
+    )
+  }, [products, search, category])
+
+  const firstName = user?.name?.split(' ')[0] || 'there'
+
+  if (loading) return <DashboardSkeleton />
 
   return (
-    <div className="p-8 md:p-12 space-y-12 bg-[#f8f9fa] min-h-screen text-slate-800">
-      {/* Header Row */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-             <div className="h-px w-6 bg-[#e35b5a]"></div>
-             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Intelligence Protocol</span>
-          </div>
-          <h1 className="text-3xl font-black uppercase tracking-tighter text-slate-800 leading-none">Buyer Intelligence</h1>
-        </div>
-        <div className="flex gap-2 text-[10px] items-center bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-            <span className="text-slate-400 uppercase font-bold tracking-widest">CUNGURA</span>
-            <span className="text-slate-200">/</span>
-            <span className="text-[#e35b5a] font-black uppercase tracking-widest">Dashboard</span>
-        </div>
-      </div>
+    <DashboardShell>
+      {tab === 'stats' ? (
+        <PageHeader
+          eyebrow="Buyer dashboard"
+          title={`${greeting()}, ${firstName}`}
+          description="Track your bids, follow live events and manage the items you have won."
+          actions={
+            <Button asChild className="gap-2">
+              <Link href="/buyer/dashboard?tab=products">
+                Browse items <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          }
+        />
+      ) : (
+        <PageHeader eyebrow="Buyer dashboard" title={SECTIONS[tab].title} description={SECTIONS[tab].description} />
+      )}
 
-      {/* 4 Stats Cards Row - Buyer Performance */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {[
-          { label: 'Market Valuation', value: formatCurrency(totalSpent), icon: ShoppingBag },
-          { label: 'Active Protocols', value: activeBidsCount, icon: Gavel },
-          { label: 'Clearing Rate', value: '88%', icon: Zap },
-          { label: 'Monitored Assets', value: watchlistCount, icon: Heart }
-        ].map((stat, idx) => (
-          <Card key={idx} className="bg-white border-none rounded-sm shadow-sm overflow-hidden group hover:shadow-md transition-all">
-            <div className="h-20 bg-[#e35b5a] flex items-center justify-center relative">
-              <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center ring-4 ring-white/10 group-hover:scale-110 transition-transform">
-                 <stat.icon className="w-6 h-6 text-white" />
-              </div>
-            </div>
-            <div className="p-6 text-center">
-              <p className="text-3xl font-black text-slate-800 tracking-tighter mb-1 leading-none">{stat.value}</p>
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">{stat.label}</p>
-            </div>
-          </Card>
-        ))}
-      </div>
+      {/* ---------------- Overview ---------------- */}
+      {tab === 'stats' && (
+        <>
+          <StatGrid>
+            <StatCard icon={Gavel} label="Active bids" value={activeBids.length} hint={`${winningCount} currently winning`} highlight />
+            <StatCard icon={Trophy} label="Items won" value={orders.length} hint="All time" />
+            <StatCard icon={Wallet} label="Total spent" value={formatCurrency(totalSpent)} hint="Across all orders" />
+            <StatCard icon={Heart} label="Watchlist" value={watchlist.length} hint="Saved items" />
+          </StatGrid>
 
-
-      <Tabs defaultValue={defaultTab} key={defaultTab} className="space-y-12">
-        <TabsList className="bg-transparent border-b border-slate-100 p-0 h-auto rounded-none flex gap-8 mb-12">
-          <TabsTrigger value="stats" className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400">Dashboard</TabsTrigger>
-          <TabsTrigger value="events" className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400">Live Events</TabsTrigger>
-          <TabsTrigger value="products" className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400">Products</TabsTrigger>
-          <TabsTrigger value="bids" className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400">My Bids</TabsTrigger>
-          <TabsTrigger value="orders" className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400">Orders</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="stats" className="space-y-12 animate-in fade-in duration-500">
-          {/* Dashboard Intelligence Content */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <Card className="bg-white border-none rounded-sm p-8 shadow-sm relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-slate-50" />
-              <div className="mb-8">
-                 <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Market Engagement</h3>
-                 <div className="flex gap-8">
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">2,100</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Bids Placed</p>
-                    </div>
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">3,200</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Lead Status</p>
-                    </div>
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">2,800</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Growth</p>
-                    </div>
-                 </div>
-              </div>
-              <div className="h-64 mt-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={derivedChartData}>
-                    <defs>
-                      <linearGradient id="colorValueBuyer" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#e35b5a" stopOpacity={0.1}/>
-                        <stop offset="95%" stopColor="#e35b5a" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} dy={10} />
-                    <YAxis axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} />
-                    <Tooltip 
-                      contentStyle={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderRadius: '4px', fontSize: '10px', fontWeight: '900', textTransform: 'uppercase' }}
-                      cursor={{ stroke: '#e35b5a', strokeWidth: 1 }}
-                    />
-                    <Line type="monotone" dataKey="value" stroke="#e35b5a" strokeWidth={4} dot={false} activeDot={{ r: 6, fill: '#e35b5a', strokeWidth: 0 }} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            <Card className="bg-white border-none rounded-sm p-8 shadow-sm relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-slate-50" />
-              <div className="mb-8">
-                 <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Capital Flow</h3>
-                 <div className="flex gap-8">
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">3,500</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Allocated</p>
-                    </div>
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">5,200</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Reserved</p>
-                    </div>
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">4,700</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Projected</p>
-                    </div>
-                 </div>
-              </div>
-              <div className="h-64 mt-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={derivedChartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} dy={10} />
-                    <YAxis axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} />
-                    <Tooltip 
-                      cursor={{ fill: '#f8fafc' }}
-                      contentStyle={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderRadius: '4px', fontSize: '10px', fontWeight: '900' }}
-                    />
-                    <Bar dataKey="value" fill="#e35b5a" radius={[2, 2, 0, 0]} barSize={8} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            <Card className="bg-white border-none rounded-sm p-8 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
-              <div className="absolute top-0 left-0 w-full h-1 bg-slate-50" />
-              <div className="w-full mb-8">
-                 <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left mb-4">Portfolio Distribution</h3>
-                 <div className="flex gap-8">
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">400</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Watches</p>
-                    </div>
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">300</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Automotive</p>
-                    </div>
-                    <div>
-                       <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">300</p>
-                       <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Art</p>
-                    </div>
-                 </div>
-              </div>
-              <div className="h-64 w-full relative mt-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie 
-                      data={derivedPieData} 
-                      innerRadius={70} 
-                      outerRadius={100} 
-                      paddingAngle={0} 
-                      dataKey="value" 
-                      startAngle={90} 
-                      endAngle={450}
-                    >
-                      {derivedPieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                   <p className="text-sm font-black text-slate-800 tracking-widest leading-none mb-1">ASSETS</p>
-                   <p className="text-3xl font-black text-slate-800 tracking-tighter">94%</p>
-                </div>
-              </div>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="events" className="animate-in slide-in-from-bottom-4 duration-500">
-            {events.length === 0 ? (
-              <Card className="bg-white border-none p-20 text-center rounded-sm shadow-sm border-dashed border-2 border-slate-100">
-                <Clock className="w-12 h-12 text-slate-200 mx-auto mb-6" />
-                <p className="text-slate-800 font-black uppercase tracking-widest text-sm">No live events scheduled</p>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {events.map((event) => (
-                  <Card key={event.id} className="bg-white border-none overflow-hidden rounded-sm shadow-md group">
-                    <div className="p-8">
-                       <div className="flex justify-between items-start mb-6">
-                         <div className="flex items-center gap-2">
-                           <div className="w-2 h-2 rounded-full bg-[#e35b5a] animate-pulse" />
-                           <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{event.status}</span>
-                         </div>
-                       </div>
-                       <h3 className="text-xl font-black text-slate-800 uppercase tracking-tighter mb-4 group-hover:text-[#e35b5a] transition-colors">{event.title}</h3>
-                       <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-8">
-                         Scheduled: {new Date(event.date).toLocaleDateString()} @ {event.startTime}
-                       </p>
-                       <Link href={`/events/${event.id}`}>
-                         <Button className="w-full bg-slate-800 hover:bg-[#e35b5a] text-white font-black uppercase tracking-widest text-[10px] rounded-none h-12 transition-all">Enter Protocol Room</Button>
-                       </Link>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          {/* Products Tab */}
-          <TabsContent value="products">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {products.slice(0, 9).map((product: any) => (
-                  <Card key={product.id} className="bg-white border-none overflow-hidden rounded-sm shadow-md group">
-                    <div className="relative aspect-video bg-slate-100 overflow-hidden">
-                      {product.image && (
-                        <img 
-                          src={product.image} 
-                          alt={product.title} 
-                          className="w-full h-full object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-500" 
-                        />
-                      )}
-                    </div>
-                    <div className="p-6">
-                      <h3 className="text-sm font-black text-slate-800 uppercase tracking-tighter mb-1 line-clamp-1">{product.title}</h3>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-6">Inventory Asset</p>
-                      
-                      <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-                        <div>
-                          <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Valuation</p>
-                          <p className="text-lg font-black text-slate-800 tracking-tighter">{formatCurrency(product.startingPrice)}</p>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="min-w-0 space-y-6 lg:col-span-2">
+              <Panel title="Your bids" description="Your highest bid on each item" action={{ label: 'View all', href: '/buyer/dashboard?tab=bids' }}>
+                {myBids.length === 0 ? (
+                  <EmptyState
+                    compact
+                    icon={Gavel}
+                    title="You haven't placed any bids yet"
+                    description="Find something you like and place your first bid."
+                    action={<Button asChild size="sm"><Link href="/buyer/dashboard?tab=products">Browse items</Link></Button>}
+                  />
+                ) : (
+                  <List>
+                    {myBids.slice(0, 5).map(b => (
+                      <ListRow key={b.key} href={b.href}>
+                        <Thumb src={b.product.image} alt={b.product.title} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium">{b.product.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {b.source}
+                            {b.endTime && b.standing !== 'WON' && b.standing !== 'LOST' ? ` · ${timeLeft(b.endTime)}` : ''}
+                          </p>
                         </div>
-                        <Link href={`/products/${product.id}`}>
-                          <Button className="bg-[#e35b5a] hover:bg-slate-800 text-white font-black uppercase tracking-widest text-[9px] rounded-none h-9 px-5 transition-all">
-                            View Asset
-                          </Button>
-                        </Link>
+                        <div className="hidden text-right sm:block">
+                          <p className="font-medium">{formatCurrency(b.myBid)}</p>
+                          <p className="text-xs text-muted-foreground">Top: {formatCurrency(b.currentPrice)}</p>
+                        </div>
+                        <StatusPill status={b.standing} />
+                      </ListRow>
+                    ))}
+                  </List>
+                )}
+              </Panel>
+
+              <Panel title="Ending soon" description="Timed auctions closing next" action={{ label: 'Browse all', href: '/buyer/dashboard?tab=products' }}>
+                {liveAuctions.length === 0 ? (
+                  <EmptyState compact icon={Clock} title="No live auctions right now" description="Check back soon or join an upcoming live event." />
+                ) : (
+                  <List>
+                    {liveAuctions.slice(0, 4).map(a => (
+                      <ListRow key={a.id} href={`/auction/${a.productId}`}>
+                        <Thumb src={a.product?.image} alt={a.product?.title || ''} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium">{a.product?.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {a.product?.category?.name || 'Auction'} · {a._count?.bids ?? 0} {a._count?.bids === 1 ? 'bid' : 'bids'}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-medium">{formatCurrency(Math.max(a.product?.currentPrice || 0, a.product?.startingPrice || 0))}</p>
+                          <p className="text-xs font-medium text-warning">{timeLeft(a.endTime)}</p>
+                        </div>
+                      </ListRow>
+                    ))}
+                  </List>
+                )}
+              </Panel>
+            </div>
+
+            <div className="min-w-0 space-y-6">
+              <Panel title="Upcoming live events" action={{ label: 'All events', href: '/buyer/dashboard?tab=events' }}>
+                {upcomingEvents.length === 0 ? (
+                  <EmptyState compact icon={Calendar} title="No events scheduled" />
+                ) : (
+                  <List>
+                    {upcomingEvents.slice(0, 3).map(e => (
+                      <ListRow key={e.id} href={`/events/${e.id}`}>
+                        <DateBadge date={e.date} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium">{e.title}</p>
+                          <p className="text-xs text-muted-foreground">Starts {e.startTime}</p>
+                        </div>
+                        {e.status === 'LIVE' && <StatusPill status="LIVE" />}
+                      </ListRow>
+                    ))}
+                  </List>
+                )}
+              </Panel>
+
+              <Panel title="Recent orders" action={{ label: 'All orders', href: '/buyer/dashboard?tab=orders' }}>
+                {orders.length === 0 ? (
+                  <EmptyState compact icon={ShoppingBag} title="No orders yet" description="Items you win will appear here." />
+                ) : (
+                  <List>
+                    {orders.slice(0, 3).map(o => (
+                      <ListRow key={o.id}>
+                        <Thumb src={o.product?.image} alt={o.product?.title} className="h-10 w-10" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{o.product?.title}</p>
+                          <p className="text-xs text-muted-foreground">{formatCurrency(o.amount)}</p>
+                        </div>
+                        <StatusPill status={o.paymentStatus} />
+                      </ListRow>
+                    ))}
+                  </List>
+                )}
+              </Panel>
+
+              <Card className="rounded-2xl border-none bg-primary p-6 text-primary-foreground">
+                <Sparkles className="mb-3 h-5 w-5 text-primary-foreground/70" />
+                <p className="font-serif text-xl leading-snug">Never miss the final seconds.</p>
+                <p className="mt-1 text-sm text-primary-foreground/70">Save items to your watchlist and we'll keep them one click away.</p>
+              </Card>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ---------------- Live events ---------------- */}
+      {tab === 'events' && (
+        upcomingEvents.length === 0 ? (
+          <Card className="surface"><EmptyState icon={Calendar} title="No live events scheduled" description="New events are announced regularly. Check back soon." /></Card>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {upcomingEvents.map(e => (
+              <Card key={e.id} className="surface flex flex-col p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <DateBadge date={e.date} />
+                  <StatusPill status={e.status} />
+                </div>
+                <h3 className="mt-5 text-2xl">{e.title}</h3>
+                {e.description && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{e.description}</p>}
+                <div className="mt-4 flex items-center gap-4 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> {e.startTime}</span>
+                  {e._count && <span className="inline-flex items-center gap-1.5"><Package className="h-4 w-4" /> {e._count.products} {e._count.products === 1 ? 'lot' : 'lots'}</span>}
+                </div>
+                <Button asChild className="mt-6 w-full" variant={e.status === 'LIVE' ? 'default' : 'outline'}>
+                  <Link href={`/events/${e.id}`}>{e.status === 'LIVE' ? 'Join live now' : 'View event'}</Link>
+                </Button>
+              </Card>
+            ))}
+          </div>
+        )
+      )}
+
+      {/* ---------------- Browse ---------------- */}
+      {tab === 'products' && (
+        <>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="relative md:w-72 md:shrink-0">
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search items"
+                className="h-11 rounded-full border-border bg-card pl-11"
+              />
+            </div>
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
+              {[{ id: 'all', name: 'All' }, ...categories].map(c => (
+                <button
+                  key={c.id}
+                  onClick={() => setCategory(c.id)}
+                  className={`h-11 shrink-0 rounded-full border px-4 text-sm transition-colors ${
+                    category === c.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {browseItems.length === 0 ? (
+            <Card className="surface"><EmptyState icon={Search} title="No items match your search" description="Try another keyword or category." /></Card>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {browseItems.map(p => {
+                const a = auctionByProduct.get(p.id)
+                const saved = watchlist.includes(p.id)
+                return (
+                  <Link key={p.id} href={`/products/${p.id}`} className="group">
+                    <Card className="surface h-full overflow-hidden transition-shadow group-hover:shadow-lg">
+                      <div className="relative aspect-[4/3]">
+                        <Thumb src={p.image} alt={p.title} className="h-full w-full rounded-none" />
+                        <div className="absolute left-3 top-3 flex gap-2">{a && <StatusPill status={a.status} />}</div>
+                        {saved && (
+                          <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-card text-primary shadow">
+                            <Heart className="h-4 w-4 fill-current" />
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-5">
+                        <p className="text-xs text-muted-foreground">{p.category?.name || categories.find(c => c.id === p.categoryId)?.name}</p>
+                        <p className="mt-1 truncate font-medium">{p.title}</p>
+                        <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
+                          <div>
+                            <p className="text-xs text-muted-foreground">{(p.currentPrice || 0) > p.startingPrice ? 'Current bid' : 'Starting price'}</p>
+                            <p className="font-serif text-xl">{formatCurrency(Math.max(p.currentPrice || 0, p.startingPrice))}</p>
+                          </div>
+                          {a && a.status === 'ACTIVE' && <p className="text-xs font-medium text-warning">{timeLeft(a.endTime)}</p>}
+                          {a && a.status === 'UPCOMING' && <p className="text-xs text-muted-foreground">Opens {formatDate(a.startTime)}</p>}
+                        </div>
+                      </div>
+                    </Card>
+                  </Link>
+                )
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* ---------------- My bids ---------------- */}
+      {tab === 'bids' && (
+        <Card className="surface overflow-hidden">
+          {myBids.length === 0 ? (
+            <EmptyState
+              icon={Gavel}
+              title="No bids yet"
+              description="When you bid on an item, you'll see here whether you're winning."
+              action={<Button asChild><Link href="/buyer/dashboard?tab=products">Browse items</Link></Button>}
+            />
+          ) : (
+            <DataTable head={['Item', 'Your bid', 'Highest bid', 'Status', '']}>
+              {myBids.map(b => (
+                <tr key={b.key} className="transition-colors hover:bg-secondary/40">
+                  <td className={td}>
+                    <div className="flex items-center gap-3">
+                      <Thumb src={b.product.image} alt={b.product.title} className="h-10 w-10" />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{b.product.title}</p>
+                        <p className="text-xs text-muted-foreground">{b.source}</p>
                       </div>
                     </div>
-                  </Card>
-                ))}
-              </div>
-          </TabsContent>
- 
-          {/* Active Bids Tab */}
-          <TabsContent value="bids">
-            {userBids.length === 0 ? (
-              <Card className="bg-white border-none p-20 text-center rounded-sm shadow-sm border-dashed border-2 border-slate-100">
-                <Gavel className="w-12 h-12 text-slate-200 mx-auto mb-6" />
-                <p className="text-slate-800 font-bold uppercase tracking-widest text-sm mb-4">No active bid protocols</p>
-                <Link href="/buyer/dashboard?tab=products">
-                  <Button className="bg-[#e35b5a] hover:bg-slate-800 text-white font-black uppercase tracking-widest text-[9px] rounded-none h-11 px-8 transition-all">Browse Catalog</Button>
-                </Link>
-              </Card>
-            ) : (
-              <Card className="bg-white border-none overflow-hidden rounded-sm shadow-md">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                      <thead className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
-                        <tr>
-                          <th className="px-8 py-5">Asset Identity</th>
-                          <th className="px-8 py-5">Your Bid</th>
-                          <th className="px-8 py-5">Current Target</th>
-                          <th className="px-8 py-5">Status</th>
-                          <th className="px-8 py-5 text-center">Operation</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-50">
-                        {userBids.map((bid) => {
-                          const product = bid.auction?.product
-                          return (
-                            <tr key={bid.id} className="hover:bg-slate-50/50 transition duration-200 group">
-                              <td className="px-8 py-6">
-                                <div className="flex items-center gap-4">
-                                  <div className="w-10 h-10 bg-black rounded-none overflow-hidden flex-shrink-0 border border-slate-100">
-                                    {product?.image && <img src={product.image} className="w-full h-full object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all" alt={product.title} />}
-                                  </div>
-                                  <div>
-                                    <p className="font-bold text-slate-800 uppercase tracking-tight text-[11px]">{product?.title || 'Unknown Asset'}</p>
-                                    <p className="text-[8px] text-slate-400 font-black uppercase tracking-widest mt-1">Registry Ref: {bid.id.slice(0,8)}</p>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="px-8 py-6">
-                                <p className="text-lg font-black text-[#e35b5a] tracking-tighter">{formatCurrency(bid.amount)}</p>
-                              </td>
-                              <td className="px-8 py-6">
-                                <p className="text-sm font-bold text-slate-400 tracking-tight">{formatCurrency(product?.startingPrice || 0)}</p>
-                              </td>
-                              <td className="px-8 py-6">
-                                <Badge variant="outline" className={`rounded-none border-none text-[8px] font-black uppercase tracking-widest px-2 ${
-                                  bid.auction?.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'
-                                }`}>
-                                  {bid.auction?.status || 'UNKNOWN'}
-                                </Badge>
-                              </td>
-                              <td className="px-8 py-6 text-center">
-                                {bid.auctionId ? (
-                                  <Link href={`/products/${product?.id}`}>
-                                    <Button size="sm" className="bg-slate-800 hover:bg-[#e35b5a] text-white rounded-none text-[9px] font-black uppercase tracking-widest h-8 px-5">View Protocol</Button>
-                                  </Link>
-                                ) : (
-                                  <span className="text-[8px] font-black text-slate-300 uppercase tracking-widest">Event Asset</span>
-                                )}
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
-                </div>
-              </Card>
-            )}
-          </TabsContent>
+                  </td>
+                  <td className={`${td} font-medium`}>{formatCurrency(b.myBid)}</td>
+                  <td className={`${td} text-muted-foreground`}>{formatCurrency(b.currentPrice)}</td>
+                  <td className={td}><StatusPill status={b.standing} /></td>
+                  <td className={`${td} text-right`}>
+                    <Button asChild size="sm" variant={b.standing === 'OUTBID' ? 'default' : 'outline'}>
+                      <Link href={b.href}>{b.standing === 'OUTBID' ? 'Bid again' : 'View'}</Link>
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </DataTable>
+          )}
+        </Card>
+      )}
 
-          {/* Acquisition Log Tab */}
-          <TabsContent value="orders">
-            {orders.length === 0 ? (
-              <Card className="bg-white border-none p-20 text-center rounded-sm shadow-sm border-dashed border-2 border-slate-100">
-                <Package className="w-12 h-12 text-slate-200 mx-auto mb-6" />
-                <p className="text-slate-800 font-bold uppercase tracking-widest text-sm mb-4">No assets acquired yet</p>
-              </Card>
-            ) : (
-              <Card className="bg-white border-none overflow-hidden rounded-sm shadow-md">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                      <thead className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
-                        <tr>
-                          <th className="px-8 py-5">Registry Identity</th>
-                          <th className="px-8 py-5">Clearing Valuation</th>
-                          <th className="px-8 py-5">Payment Protocol</th>
-                          <th className="px-8 py-5">Registry Date</th>
-                          <th className="px-8 py-5 text-center">Documentation</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-50">
-                        {orders.map((order) => (
-                          <tr key={order.id} className="hover:bg-slate-50/50 transition duration-200 group">
-                            <td className="px-8 py-6">
-                              <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-slate-100 rounded-none overflow-hidden flex-shrink-0 border border-slate-100">
-                                  {order.product.image && <img src={order.product.image} className="w-full h-full object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all" alt={order.product.title} />}
-                                </div>
-                                <p className="font-bold text-slate-800 uppercase tracking-tight text-[11px] group-hover:text-[#e35b5a] transition-colors">{order.product.title}</p>
-                              </div>
-                            </td>
-                            <td className="px-8 py-6">
-                              <p className="text-xl font-black text-slate-800 tracking-tighter leading-none">{formatCurrency(order.amount)}</p>
-                            </td>
-                            <td className="px-8 py-6">
-                              <span className={`px-2.5 py-1 font-black text-[8px] uppercase tracking-wider rounded-sm ${order.paymentStatus === 'PAID' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-slate-800 text-white'}`}>
-                                {order.paymentStatus}
-                              </span>
-                            </td>
-                            <td className="px-8 py-6">
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{new Date(order.createdAt).toLocaleDateString()}</p>
-                            </td>
-                            <td className="px-8 py-6 text-center">
-                              <Button 
-                                size="sm" 
-                                variant="outline" 
-                                onClick={() => {
-                                  setSelectedOrder(order)
-                                  setIsOrderModalOpen(true)
-                                }}
-                                className="border-slate-100 text-slate-400 hover:text-slate-800 hover:bg-slate-50 rounded-none text-[9px] font-black uppercase tracking-widest h-8 px-4"
-                              >
-                                Registry Info
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                </div>
-              </Card>
-            )}
-          </TabsContent>
-        </Tabs>
-
-        {/* Order Details Modal */}
-        <Dialog open={isOrderModalOpen} onOpenChange={setIsOrderModalOpen}>
-          <DialogContent className="bg-white border-none rounded-sm shadow-2xl p-0 overflow-hidden max-w-lg">
-            <div className="h-1.5 bg-[#e35b5a] w-full" />
-            <DialogHeader className="p-8 border-b border-slate-50">
-              <DialogTitle className="text-xl font-black text-slate-800 uppercase tracking-tight">Acquisition Certificate</DialogTitle>
-              <DialogDescription className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Registry Record: {selectedOrder?.id}</DialogDescription>
-            </DialogHeader>
-            
-            {selectedOrder && (
-              <div className="p-8 space-y-8">
-                <div className="flex gap-6 items-start">
-                  <div className="w-24 h-24 bg-slate-50 border border-slate-100 rounded-sm overflow-hidden flex-shrink-0">
-                    {selectedOrder.product.image ? (
-                      <img src={selectedOrder.product.image} className="w-full h-full object-cover" alt={selectedOrder.product.title} />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Package className="w-8 h-8 text-slate-200" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight leading-tight mb-2">{selectedOrder.product.title}</h3>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline" className="rounded-none border-slate-200 text-slate-400 text-[8px] font-black uppercase tracking-widest px-2">{selectedOrder.product.status}</Badge>
-                      <Badge className="rounded-none bg-emerald-50 text-emerald-600 border border-emerald-100 text-[8px] font-black uppercase tracking-widest px-2">{selectedOrder.paymentStatus}</Badge>
+      {/* ---------------- Orders ---------------- */}
+      {tab === 'orders' && (
+        <Card className="surface overflow-hidden">
+          {orders.length === 0 ? (
+            <EmptyState icon={ShoppingBag} title="No orders yet" description="Items you win at auction will appear here with their payment status." />
+          ) : (
+            <DataTable head={['Item', 'Amount', 'Payment', 'Date', '']}>
+              {orders.map(o => (
+                <tr key={o.id} className="transition-colors hover:bg-secondary/40">
+                  <td className={td}>
+                    <div className="flex items-center gap-3">
+                      <Thumb src={o.product?.image} alt={o.product?.title} className="h-10 w-10" />
+                      <p className="truncate font-medium">{o.product?.title}</p>
                     </div>
+                  </td>
+                  <td className={`${td} font-medium`}>{formatCurrency(o.amount)}</td>
+                  <td className={td}><StatusPill status={o.paymentStatus} /></td>
+                  <td className={`${td} text-muted-foreground`}>{formatDate(o.createdAt)}</td>
+                  <td className={`${td} text-right`}>
+                    <Button size="sm" variant="outline" onClick={() => setSelectedOrder(o)}>Details</Button>
+                  </td>
+                </tr>
+              ))}
+            </DataTable>
+          )}
+        </Card>
+      )}
+
+      <Dialog open={!!selectedOrder} onOpenChange={open => !open && setSelectedOrder(null)}>
+        <DialogContent className="max-w-md overflow-hidden rounded-3xl p-0">
+          {selectedOrder && (
+            <>
+              <DialogHeader className="border-b border-border p-6 text-left">
+                <DialogTitle className="font-serif text-2xl font-normal">Order details</DialogTitle>
+                <DialogDescription className="text-xs">Order #{selectedOrder.id.slice(0, 8).toUpperCase()}</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-6 p-6">
+                <div className="flex gap-4">
+                  <Thumb src={selectedOrder.product?.image} alt={selectedOrder.product?.title} className="h-20 w-20" />
+                  <div className="min-w-0">
+                    <p className="font-medium">{selectedOrder.product?.title}</p>
+                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{selectedOrder.product?.description}</p>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-2 gap-8 py-6 border-y border-slate-50">
-                  <div className="space-y-1">
-                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Clearing Valuation</p>
-                    <p className="text-2xl font-black text-slate-800 tracking-tighter leading-none">{formatCurrency(selectedOrder.amount)}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Registry Date</p>
-                    <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{new Date(selectedOrder.createdAt).toLocaleDateString()}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Technical Specifications</p>
-                  <p className="text-xs font-medium text-slate-600 leading-relaxed line-clamp-3">{selectedOrder.product.description}</p>
-                </div>
-
-                <div className="pt-4">
-                  <Button 
-                    onClick={() => setIsOrderModalOpen(false)}
-                    className="w-full bg-slate-800 hover:bg-[#e35b5a] text-white font-black uppercase tracking-widest text-[10px] rounded-none h-14 transition-all"
-                  >
-                    Close Protocol
-                  </Button>
-                </div>
+                <dl className="grid grid-cols-2 gap-4 rounded-2xl bg-secondary/60 p-4 text-sm">
+                  <div><dt className="text-xs text-muted-foreground">Amount</dt><dd className="mt-1 font-serif text-xl">{formatCurrency(selectedOrder.amount)}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Date</dt><dd className="mt-1 font-medium">{formatDate(selectedOrder.createdAt)}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Payment</dt><dd className="mt-1"><StatusPill status={selectedOrder.paymentStatus} /></dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Delivery</dt><dd className="mt-1 font-medium capitalize">{selectedOrder.shippingStatus?.replace('_', ' ').toLowerCase()}</dd></div>
+                </dl>
+                <Button className="w-full" onClick={() => setSelectedOrder(null)}>Close</Button>
               </div>
-            )}
-          </DialogContent>
-        </Dialog>
-  </div>
-)
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </DashboardShell>
+  )
+}
+
+function DashboardSkeleton() {
+  return (
+    <DashboardShell>
+      <div className="h-16 w-72 animate-pulse rounded-xl bg-card" />
+      <StatGrid>
+        {[0, 1, 2, 3].map(i => <div key={i} className="h-28 animate-pulse rounded-2xl bg-card" />)}
+      </StatGrid>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="h-80 animate-pulse rounded-2xl bg-card lg:col-span-2" />
+        <div className="h-80 animate-pulse rounded-2xl bg-card" />
+      </div>
+    </DashboardShell>
+  )
 }
 
 export default function BuyerDashboard() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    }>
+    <Suspense fallback={<DashboardSkeleton />}>
       <BuyerDashboardContent />
     </Suspense>
   )

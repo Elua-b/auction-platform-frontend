@@ -103,7 +103,7 @@ export default function LandingPage() {
   const missionImg = "/assets/images/mission_autobid_dealership_png_1772448123136.png"
 
   return (
-    <div className="min-h-screen bg-white text-[#1A1A1A]">
+    <div className="min-h-screen bg-background text-foreground">
       <TopBar />
       <Header />
       

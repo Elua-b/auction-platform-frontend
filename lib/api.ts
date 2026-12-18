@@ -1,4 +1,4 @@
-const API_BASE = "https://auction-platform-backend-uvjo.onrender.com";
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://auction-platform-backend-uvjo.onrender.com");
 
 export async function apiCall(
   endpoint: string,

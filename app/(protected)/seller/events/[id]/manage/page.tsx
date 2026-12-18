@@ -218,10 +218,9 @@ export default function ManageEventPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950">
-        <Header user={user} onLogout={handleLogout} />
+      <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
-          <p className="text-slate-400 text-center">Loading management dashboard...</p>
+          <p className="text-muted-foreground text-center">Loading management dashboard...</p>
         </div>
       </div>
     )
@@ -230,32 +229,32 @@ export default function ManageEventPage() {
   if (!event) return null
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] p-8 md:p-12">
+    <div className="min-h-screen bg-secondary p-8 md:p-12">
       <main className="mx-auto max-w-7xl space-y-10">
         {/* Header Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div className="flex flex-col">
             <div className="flex items-center gap-3 mb-4">
               <Link href="/seller/dashboard">
-                <Button variant="outline" size="sm" className="text-slate-400 border-slate-200 hover:bg-white hover:text-primary transition-all rounded-sm font-black uppercase tracking-widest text-[9px] h-8 px-4 bg-white shadow-sm">
+                <Button variant="outline" size="sm" className="text-muted-foreground border-stone-200 hover:bg-white hover:text-primary transition-all font-semibold uppercase tracking-wider text-[11px] h-8 px-4 bg-white shadow-sm">
                   <ArrowLeft className="w-3 h-3 mr-2" />
                   Registry
                 </Button>
               </Link>
-              <div className="h-4 w-px bg-slate-200"></div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Event Control Center</p>
+              <div className="h-4 w-px bg-stone-200"></div>
+              <p className="text-xs font-semibold text-muted-foreground">Event Control Center</p>
             </div>
-            <h1 className="text-3xl font-black text-slate-800 uppercase tracking-tighter leading-none">{event.title}</h1>
+            <h1 className="text-3xl text-foreground leading-none">{event.title}</h1>
             <div className="flex items-center gap-4 mt-3">
-               <div className="flex items-center gap-2 px-2 py-1 bg-slate-100 rounded-sm">
+               <div className="flex items-center gap-2 px-2 py-1 bg-stone-100 rounded-sm">
                  <Calendar className="w-3 h-3 text-primary" />
-                 <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">{new Date(event.date).toLocaleDateString()}</span>
+                 <span className="text-[11px] font-semibold text-stone-600 uppercase tracking-wider">{new Date(event.date).toLocaleDateString()}</span>
                </div>
-               <div className="flex items-center gap-2 px-2 py-1 bg-slate-100 rounded-sm">
+               <div className="flex items-center gap-2 px-2 py-1 bg-stone-100 rounded-sm">
                  <Clock className="w-3 h-3 text-primary" />
-                 <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">{event.startTime}</span>
+                 <span className="text-[11px] font-semibold text-stone-600 uppercase tracking-wider">{event.startTime}</span>
                </div>
-               <Badge className="bg-slate-800 text-white rounded-none px-3 font-black text-[8px] uppercase tracking-widest border-none">
+               <Badge className="bg-stone-800 text-white rounded-xl px-3 font-semibold text-[11px] uppercase tracking-wider border-none">
                  {event.status}
                </Badge>
             </div>
@@ -265,21 +264,21 @@ export default function ManageEventPage() {
             <Button 
               variant="outline" 
               onClick={() => setIsEditEventModalOpen(true)}
-              className="border-slate-200 text-slate-400 hover:bg-white hover:text-primary transition-all rounded-sm font-black uppercase tracking-widest text-[10px] h-14 px-8 bg-white shadow-sm"
+              className="border-stone-200 text-muted-foreground hover:bg-white hover:text-primary transition-all rounded-sm font-semibold text-xs h-14 px-8 bg-white shadow-sm"
             >
               Modify Event
             </Button>
             {event.status === 'LIVE' && (
               <Button 
                 onClick={handleEndEvent}
-                className="bg-white border border-primary text-primary hover:bg-primary/5 font-black uppercase tracking-[0.2em] text-[10px] rounded-sm h-14 px-8 transition-all"
+                className="bg-white border border-primary text-primary hover:bg-primary/5 font-semibold text-xs h-14 px-8 transition-all"
                 disabled={actionLoading}
               >
                 Terminate Session
               </Button>
             )}
             <Link href={`/events/${event.id}`}>
-              <Button className="bg-primary hover:bg-primary/95 text-white font-black uppercase tracking-[0.2em] text-[10px] rounded-sm h-14 px-10 shadow-lg shadow-primary/20 transition-all hover:translate-y-[-2px]">
+              <Button className="bg-primary hover:bg-primary/95 text-white font-semibold text-xs h-14 px-10 shadow-lg shadow-primary/20 transition-all hover:translate-y-[-2px]">
                 <Zap className="w-4 h-4 mr-3" />
                 Launch Live Theatre
               </Button>
@@ -290,37 +289,37 @@ export default function ManageEventPage() {
         {error && (
           <Alert variant="destructive" className="mb-10 rounded-sm border-none bg-red-50 text-red-600">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="font-bold uppercase tracking-widest text-[10px]">{error}</AlertDescription>
+            <AlertDescription className="font-bold text-xs">{error}</AlertDescription>
           </Alert>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Current Items in Event */}
           <div className="space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <h2 className="text-xs font-black text-slate-800 uppercase tracking-widest">
+            <div className="flex items-center justify-between border-b border-stone-200 pb-4">
+              <h2 className="text-xs text-foreground">
                 Assigned Lots ({event.products.length})
               </h2>
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Sequenced Inventory</p>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Sequenced Inventory</p>
             </div>
             
             <div className="space-y-4">
               {event.products.length === 0 ? (
-                <Card className="bg-white border-2 border-slate-100 border-dashed p-20 text-center rounded-sm">
-                  <Package className="w-12 h-12 text-slate-100 mx-auto mb-4" />
-                  <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">No lots synchronized for this session</p>
+                <Card className="bg-white border-2 border-stone-100 border-dashed p-20 text-center rounded-sm">
+                  <Package className="w-12 h-12 text-stone-100 mx-auto mb-4" />
+                  <p className="text-xs font-semibold text-muted-foreground">No lots synchronized for this session</p>
                 </Card>
               ) : (
                 event.products.map((ep, index) => (
                   <Card key={ep.id} className="bg-white border-none rounded-sm overflow-hidden flex items-center p-4 shadow-sm hover:shadow-md transition-all group relative">
-                    <div className="absolute top-0 left-0 w-1 h-full bg-slate-100 group-hover:bg-primary transition-colors" />
+                    <div className="absolute top-0 left-0 w-1 h-full bg-stone-100 group-hover:bg-primary transition-colors" />
                     
-                    <div className="w-20 h-20 bg-slate-50 rounded-sm overflow-hidden flex-shrink-0 border border-slate-100">
+                    <div className="w-20 h-20 bg-stone-50 rounded-sm overflow-hidden flex-shrink-0 border border-stone-100">
                       {ep.product.image ? (
                         <img src={ep.product.image} alt={ep.product.title} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Package className="w-6 h-6 text-slate-200" />
+                          <Package className="w-6 h-6 text-stone-200" />
                         </div>
                       )}
                     </div>
@@ -329,23 +328,23 @@ export default function ManageEventPage() {
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[10px] font-black text-primary uppercase">Lot {ep.order}</span>
-                            <span className="text-slate-300">/</span>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">ID: {ep.product.id.substring(0, 8)}</span>
+                            <span className="text-xs font-semibold text-primary">Lot {ep.order}</span>
+                            <span className="text-muted-foreground">/</span>
+                            <span className="text-xs font-bold text-muted-foreground">ID: {ep.product.id.substring(0, 8)}</span>
                           </div>
-                          <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight truncate pr-4">{ep.product.title}</h3>
+                          <h3 className="text-sm text-foreground truncate pr-4">{ep.product.title}</h3>
                         </div>
-                        <Badge className="bg-slate-50 text-slate-400 border-none rounded-full px-2 text-[7px] font-black uppercase">
+                        <Badge className="bg-stone-50 text-muted-foreground border-none rounded-full px-2 text-[11px] font-semibold uppercase">
                           {ep.product.status}
                         </Badge>
                       </div>
                       
                       <div className="flex items-center justify-between mt-3">
-                        <p className="text-md font-black text-slate-800 tracking-tighter">{formatCurrency(ep.product.startingPrice)}</p>
+                        <p className="text-md font-semibold text-foreground tracking-tight">{formatCurrency(ep.product.startingPrice)}</p>
                         <Button 
                           variant="ghost" 
                           size="sm" 
-                          className="h-8 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-sm px-3 font-black uppercase tracking-widest text-[9px] transition-all"
+                          className="h-8 text-muted-foreground hover:text-red-500 hover:bg-red-50 px-3 font-semibold uppercase tracking-wider text-[11px] transition-all"
                           onClick={() => handleRemoveProduct(ep.id)}
                           disabled={actionLoading}
                         >
@@ -362,61 +361,61 @@ export default function ManageEventPage() {
 
           {/* Add More Products */}
           <div className="space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <h2 className="text-xs font-black text-slate-800 uppercase tracking-widest">
+            <div className="flex items-center justify-between border-b border-stone-200 pb-4">
+              <h2 className="text-xs text-foreground">
                 Available Portfolio
               </h2>
               <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="bg-slate-800 hover:bg-slate-900 text-white font-black uppercase tracking-widest text-[9px] rounded-sm px-4 h-9 shadow-md transition-all">
+                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-white font-semibold uppercase tracking-wider text-[11px] px-4 h-9 shadow-md transition-all">
                     <Plus className="w-3.5 h-3.5 mr-2" />
                     Rapid Registry
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="bg-white border-none rounded-sm shadow-2xl p-0 overflow-hidden max-w-lg">
                   <div className="h-1.5 bg-primary w-full" />
-                  <DialogHeader className="p-8 border-b border-slate-50">
-                    <DialogTitle className="text-lg font-black text-slate-800 uppercase tracking-tight">Onboard New Asset</DialogTitle>
+                  <DialogHeader className="p-8 border-b border-stone-50">
+                    <DialogTitle className="text-lg font-semibold text-foreground tracking-tight">Onboard New Asset</DialogTitle>
                   </DialogHeader>
                   <form onSubmit={handleCreateAndAdd} className="p-8 space-y-6">
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Asset Identity *</label>
+                       <label className="text-xs font-semibold text-muted-foreground">Asset Identity *</label>
                        <Input 
                          required
                          value={newProduct.title}
                          onChange={e => setNewProduct({...newProduct, title: e.target.value})}
-                         className="bg-slate-50 border-none rounded-sm h-12 text-sm font-bold uppercase tracking-tight focus-visible:ring-1 focus-visible:ring-primary" 
+                         className="bg-stone-50 border-none rounded-sm h-12 text-sm font-bold tracking-tight focus-visible:ring-1 focus-visible:ring-primary" 
                          placeholder="e.g. PLATINUM SERIES MOTOR"
                        />
                     </div>
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Detailed Narrative *</label>
+                       <label className="text-xs font-semibold text-muted-foreground">Detailed Narrative *</label>
                        <textarea 
                          required
                          value={newProduct.description}
                          onChange={e => setNewProduct({...newProduct, description: e.target.value})}
-                         className="w-full bg-slate-50 border-none rounded-sm p-4 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary min-h-[100px] transition-all resize-none" 
+                         className="w-full bg-stone-50 border-none rounded-sm p-4 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary min-h-[100px] transition-all resize-none" 
                          placeholder="Technical specifications and condition report..."
                        />
                     </div>
                     <div className="grid grid-cols-2 gap-6">
                       <div className="space-y-2">
-                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Valuation (RWF) *</label>
+                         <label className="text-xs font-semibold text-muted-foreground">Valuation (RWF) *</label>
                          <Input 
                            required
                            type="number"
                            value={newProduct.startingPrice}
                            onChange={e => setNewProduct({...newProduct, startingPrice: e.target.value})}
-                           className="bg-slate-50 border-none rounded-sm h-12 text-lg font-black tracking-tighter focus-visible:ring-1 focus-visible:ring-primary" 
+                           className="bg-stone-50 border-none rounded-sm h-12 text-lg font-semibold tracking-tight focus-visible:ring-1 focus-visible:ring-primary" 
                          />
                       </div>
                       <div className="space-y-2">
-                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Classification *</label>
+                         <label className="text-xs font-semibold text-muted-foreground">Classification *</label>
                          <select 
                            required
                            value={newProduct.categoryId}
                            onChange={e => setNewProduct({...newProduct, categoryId: e.target.value})}
-                           className="w-full bg-slate-50 border-none rounded-sm h-12 px-3 text-[10px] font-black uppercase tracking-widest focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                           className="w-full bg-stone-50 border-none rounded-sm h-12 px-3 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                          >
                             <option value="">SELECT TYPE</option>
                             {categories.map(c => (
@@ -427,8 +426,8 @@ export default function ManageEventPage() {
                     </div>
 
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Visual Authentication Port</label>
-                       <div className="bg-slate-50 border border-slate-100 rounded-sm p-4">
+                       <label className="text-xs font-semibold text-muted-foreground">Visual Authentication Port</label>
+                       <div className="bg-stone-50 border border-stone-100 rounded-sm p-4">
                          <ImageUpload 
                            value={newProduct.image}
                            onChange={url => setNewProduct({...newProduct, image: url})}
@@ -437,11 +436,11 @@ export default function ManageEventPage() {
                          />
                        </div>
                     </div>
-                    <DialogFooter className="pt-6 flex flex-col sm:flex-row gap-4 border-t border-slate-50">
-                      <Button type="button" variant="outline" className="flex-1 rounded-sm border-slate-200 font-black uppercase tracking-widest text-[10px] h-14" onClick={() => setIsModalOpen(false)}>
+                    <DialogFooter className="pt-6 flex flex-col sm:flex-row gap-4 border-t border-stone-50">
+                      <Button type="button" variant="outline" className="flex-1 border-stone-200 font-semibold text-xs h-14" onClick={() => setIsModalOpen(false)}>
                         ABORT
                       </Button>
-                      <Button type="submit" disabled={actionLoading} className="flex-[2] bg-primary text-white font-black uppercase tracking-widest text-[10px] h-14 rounded-sm shadow-lg shadow-primary/20">
+                      <Button type="submit" disabled={actionLoading} className="flex-[2] bg-primary text-white font-semibold text-xs h-14 shadow-lg shadow-primary/20">
                         {actionLoading ? 'SYNCHRONIZING...' : 'AUTHORIZE & ASSIGN'}
                       </Button>
                     </DialogFooter>
@@ -451,14 +450,14 @@ export default function ManageEventPage() {
             </div>
 
             <Card className="bg-white border-none rounded-sm shadow-sm overflow-hidden">
-              <div className="p-4 bg-slate-50 border-b border-slate-100">
+              <div className="p-4 bg-stone-50 border-b border-stone-100">
                 <div className="relative">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-300" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                   <Input
                     placeholder="SEARCH PORTFOLIO..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-11 bg-white border-none text-slate-800 placeholder:text-slate-300 rounded-sm h-12 font-black uppercase tracking-widest text-[9px] focus-visible:ring-1 focus-visible:ring-primary shadow-sm"
+                    className="pl-11 bg-white border-none text-foreground placeholder:text-muted-foreground rounded-sm h-12 font-semibold uppercase tracking-wider text-[11px] focus-visible:ring-1 focus-visible:ring-primary shadow-sm"
                   />
                 </div>
               </div>
@@ -466,28 +465,28 @@ export default function ManageEventPage() {
               <div className="divide-y divide-slate-50 max-h-[500px] overflow-y-auto custom-scrollbar">
                 {filteredProducts.length === 0 ? (
                   <div className="py-20 text-center">
-                    <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest">No available assets identified</p>
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">No available assets identified</p>
                   </div>
                 ) : (
                   filteredProducts.map((product) => (
                     <div
                       key={product.id}
-                      className="flex items-center justify-between p-4 hover:bg-slate-50 transition-all group"
+                      className="flex items-center justify-between p-4 hover:bg-stone-50 transition-all group"
                     >
                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-slate-100 rounded-sm overflow-hidden border border-slate-200">
+                          <div className="w-12 h-12 bg-stone-100 rounded-sm overflow-hidden border border-stone-200">
                              {product.image && <img src={product.image} className="w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all" />}
                           </div>
                           <div>
-                            <p className="font-black text-slate-700 uppercase tracking-tight text-[11px] group-hover:text-primary transition-colors">{product.title}</p>
-                            <p className="text-sm font-black text-slate-900 pr-4">{formatCurrency(product.startingPrice)}</p>
+                            <p className="font-semibold text-stone-700 tracking-tight text-[13px] group-hover:text-primary transition-colors">{product.title}</p>
+                            <p className="text-sm font-semibold text-foreground pr-4">{formatCurrency(product.startingPrice)}</p>
                           </div>
                        </div>
                       <Button
                         size="sm"
                         disabled={actionLoading}
                         onClick={() => handleAddProduct(product.id)}
-                        className="bg-white border border-slate-200 text-slate-400 hover:bg-primary hover:border-primary hover:text-white rounded-sm font-black uppercase tracking-widest text-[8px] h-9 px-4 transition-all"
+                        className="bg-white border border-stone-200 text-muted-foreground hover:bg-primary hover:border-primary hover:text-white rounded-sm font-semibold uppercase tracking-wider text-[11px] h-9 px-4 transition-all"
                       >
                         Assign To Lot
                       </Button>
@@ -503,47 +502,47 @@ export default function ManageEventPage() {
         <Dialog open={isEditEventModalOpen} onOpenChange={setIsEditEventModalOpen}>
           <DialogContent className="bg-white border-none rounded-sm shadow-2xl p-0 overflow-hidden max-w-lg">
             <div className="h-1.5 bg-primary w-full" />
-            <DialogHeader className="p-8 border-b border-slate-50">
-              <DialogTitle className="text-xl font-black text-slate-800 uppercase tracking-tight">Modify Event Registry</DialogTitle>
-              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-2">Update Secure Database Entry</p>
+            <DialogHeader className="p-8 border-b border-stone-50">
+              <DialogTitle className="text-xl font-semibold text-foreground tracking-tight">Modify Event Registry</DialogTitle>
+              <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-2">Update Secure Database Entry</p>
             </DialogHeader>
             <form onSubmit={handleUpdateEvent} className="p-8 space-y-8">
               <div className="space-y-3">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Event Identity</label>
+                <label className="text-xs font-semibold text-muted-foreground">Event Identity</label>
                 <Input 
                   required
                   value={editEventFormData.title}
                   onChange={e => setEditEventFormData({...editEventFormData, title: e.target.value})}
-                  className="bg-slate-50 border-none rounded-sm h-12 text-slate-800 font-bold focus-visible:ring-1 focus-visible:ring-primary" 
+                  className="bg-stone-50 border-none rounded-sm h-12 text-foreground font-bold focus-visible:ring-1 focus-visible:ring-primary" 
                 />
               </div>
               <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Temporal date</label>
+                  <label className="text-xs font-semibold text-muted-foreground">Temporal date</label>
                   <Input 
                     required
                     type="date"
                     value={editEventFormData.date}
                     onChange={e => setEditEventFormData({...editEventFormData, date: e.target.value})}
-                    className="bg-slate-50 border-none rounded-sm h-12 text-slate-800 font-bold focus-visible:ring-1 focus-visible:ring-primary" 
+                    className="bg-stone-50 border-none rounded-sm h-12 text-foreground font-bold focus-visible:ring-1 focus-visible:ring-primary" 
                   />
                 </div>
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Commencement</label>
+                  <label className="text-xs font-semibold text-muted-foreground">Commencement</label>
                   <Input 
                     required
                     type="time"
                     value={editEventFormData.startTime}
                     onChange={e => setEditEventFormData({...editEventFormData, startTime: e.target.value})}
-                    className="bg-slate-50 border-none rounded-sm h-12 text-slate-800 font-bold focus-visible:ring-1 focus-visible:ring-primary" 
+                    className="bg-stone-50 border-none rounded-sm h-12 text-foreground font-bold focus-visible:ring-1 focus-visible:ring-primary" 
                   />
                 </div>
               </div>
-              <DialogFooter className="pt-8 flex flex-col md:flex-row gap-4 border-t border-slate-50">
-                <Button type="button" variant="outline" onClick={() => setIsEditEventModalOpen(false)} className="flex-1 rounded-sm font-black uppercase tracking-widest text-[10px] h-14 border-slate-200 text-slate-400">
+              <DialogFooter className="pt-8 flex flex-col md:flex-row gap-4 border-t border-stone-50">
+                <Button type="button" variant="outline" onClick={() => setIsEditEventModalOpen(false)} className="flex-1 rounded-sm font-semibold text-xs h-14 border-stone-200 text-muted-foreground">
                   Abort
                 </Button>
-                <Button type="submit" disabled={actionLoading} className="flex-1 bg-primary text-white font-black uppercase tracking-widest text-[10px] h-14 rounded-sm shadow-lg shadow-primary/20">
+                <Button type="submit" disabled={actionLoading} className="flex-1 bg-primary text-white font-semibold text-xs h-14 shadow-lg shadow-primary/20">
                   {actionLoading ? 'SYNCHRONIZING...' : 'COMMIT CHANGES'}
                 </Button>
               </DialogFooter>

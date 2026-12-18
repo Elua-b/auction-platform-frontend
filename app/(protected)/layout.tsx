@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from "react"
 import { useAuth } from '@/lib/auth-context'
 import { usePathname, useRouter } from 'next/navigation'
-import Link from 'next/link'
 import DashboardSidebar from "@/components/dashboard-sidebar"
-import { Menu, Search, X } from "lucide-react"
+import { BrandLogo } from "@/components/brand-logo"
+import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export default function ProtectedLayout({
@@ -25,12 +25,14 @@ export default function ProtectedLayout({
   }, [isAuthenticated, loading, pathname, router])
 
   if (loading) {
-    return <div className="min-h-screen bg-black flex items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-[10px] font-black text-white uppercase tracking-[0.4em]">Synchronizing Authority...</p>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-primary border-t-transparent" />
+          <p className="text-sm text-muted-foreground">Loading your account…</p>
+        </div>
       </div>
-    </div>
+    )
   }
 
   if (!isAuthenticated) {
@@ -38,43 +40,33 @@ export default function ProtectedLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f8f9fa] text-slate-800 selection:bg-[#e35b5a] selection:text-white">
-      {/* Desktop Sidebar */}
+    <div className="flex min-h-screen bg-background text-foreground">
+      {/* Desktop sidebar */}
       <DashboardSidebar user={user} onLogout={logout} />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Header */}
-        <header className="lg:hidden h-20 bg-white border-b border-slate-100 px-6 flex items-center justify-between sticky top-0 z-50 shadow-sm">
-           <Link href="/" className="flex flex-col">
-              <span className="text-2xl font-black text-slate-800 leading-tight uppercase tracking-tighter">AutoBid</span>
-              <span className="text-[8px] uppercase tracking-[0.4em] text-[#e35b5a] font-black">cungura</span>
-           </Link>
-           <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="text-slate-800 hover:bg-slate-50"
-           >
-             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-           </Button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobile header */}
+        <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-border bg-card/90 px-4 backdrop-blur lg:hidden">
+          <BrandLogo size="sm" />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setIsMobileMenuOpen(open => !open)}
+            className="rounded-full"
+          >
+            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </header>
 
-        {/* Mobile Menu Overlay */}
+        {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden fixed inset-0 z-40 bg-white pt-20">
-            <div className="p-6">
-               <DashboardSidebar user={user} onLogout={logout} />
-               {/* Note: We'll need to adjust DashboardSidebar to not have h-screen/sticky classes when in overlay, 
-                   or just create a simplified version for mobile. For now, let's keep it simple. */}
-            </div>
+          <div className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-border bg-card pb-6 lg:hidden">
+            <DashboardSidebar user={user} onLogout={logout} mobile onNavigate={() => setIsMobileMenuOpen(false)} />
           </div>
         )}
 
-        {/* Dynamic Page Content */}
-        <main className="flex-1 overflow-x-hidden">
-          {children}
-        </main>
+        <main className="flex-1 overflow-x-hidden">{children}</main>
       </div>
     </div>
   )

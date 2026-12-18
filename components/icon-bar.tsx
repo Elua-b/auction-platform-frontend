@@ -14,7 +14,7 @@ const icons = [
 
 export const IconBar = () => {
   return (
-    <div className="bg-[#D32F2F] text-white pt-10 pb-6 relative z-10 mt-[-40px]">
+    <div className="bg-primary text-white pt-10 pb-6 relative z-10 mt-[-40px]">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-4 md:grid-cols-8 gap-4">
           {icons.map((item, idx) => (
@@ -22,7 +22,7 @@ export const IconBar = () => {
               <div className="transform transition-transform group-hover:scale-125 duration-300">
                 {item.icon}
               </div>
-              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-center opacity-70 group-hover:opacity-100 transition-opacity">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-center opacity-70 group-hover:opacity-100 transition-opacity">
                 {item.label}
               </span>
             </div>

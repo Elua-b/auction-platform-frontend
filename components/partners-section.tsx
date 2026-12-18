@@ -2,30 +2,28 @@
 
 import React from 'react'
 
+// Text wordmarks (the old placeholder-image service no longer exists).
 const PARTNERS = [
-  { name: 'Cartal', logo: 'https://via.placeholder.com/150x50?text=Cartal' },
-  { name: 'Design Studio', logo: 'https://via.placeholder.com/150x50?text=DESIGN+STUDIO' },
-  { name: 'Cooperate', logo: 'https://via.placeholder.com/150x50?text=COOPERATE' },
-  { name: 'Minimal', logo: 'https://via.placeholder.com/150x50?text=MINIMAL' },
-  { name: 'Minim', logo: 'https://via.placeholder.com/150x50?text=MINIM' },
-  { name: 'Sunshi', logo: 'https://via.placeholder.com/150x50?text=SUNSHI' },
+  { name: 'Cartal', className: 'font-serif text-2xl' },
+  { name: 'Design Studio', className: 'font-sans text-lg font-semibold tracking-tight' },
+  { name: 'Cooperate', className: 'font-serif text-2xl italic' },
+  { name: 'MINIMAL', className: 'font-sans text-base font-medium tracking-[0.3em]' },
+  { name: 'minim', className: 'font-sans text-2xl font-bold lowercase' },
+  { name: 'Sunshi', className: 'font-serif text-2xl' },
 ]
 
 export function PartnersSection() {
   return (
-    <section className="py-20 bg-white border-y border-gray-100">
-      <div className="container mx-auto px-4">
-        <h2 className="text-center text-3xl font-black text-[#1A1A1A] mb-16 uppercase tracking-tighter">
-          Our Trustworthy Partners
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-12 items-center opacity-40 hover:opacity-100 transition-opacity duration-700">
-          {PARTNERS.map((partner, idx) => (
-            <div key={idx} className="flex justify-center grayscale hover:grayscale-0 transition-all cursor-pointer">
-              <img 
-                src={partner.logo} 
-                alt={partner.name} 
-                className="h-8 w-auto object-contain"
-              />
+    <section className="border-y border-border bg-card py-16">
+      <div className="container mx-auto px-4 md:px-6">
+        <p className="eyebrow mb-10 text-center text-muted-foreground">Our trustworthy partners</p>
+        <div className="grid grid-cols-2 items-center gap-10 md:grid-cols-3 lg:grid-cols-6">
+          {PARTNERS.map(partner => (
+            <div
+              key={partner.name}
+              className={`text-center text-foreground/35 transition-colors hover:text-primary ${partner.className}`}
+            >
+              {partner.name}
             </div>
           ))}
         </div>

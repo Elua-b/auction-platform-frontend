@@ -1,9 +1,10 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
-import { Search, Menu, User, LogOut } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { Search, Menu, User, LogOut, LayoutDashboard, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { BrandLogo } from '@/components/brand-logo'
 import { useAuth } from '@/lib/auth-context'
 import {
   DropdownMenu,
@@ -12,93 +13,104 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from '@/components/ui/dropdown-menu'
 
 export default function Header() {
   const { user, logout, isAuthenticated } = useAuth()
+  const pathname = usePathname()
+  const dashboardHref = user?.userType === 'SELLER' ? '/seller/dashboard' : '/buyer/dashboard'
+
+  const links = [
+    { href: '/', label: 'The Stage' },
+    { href: '/browse', label: 'Inventory' },
+    { href: '/events', label: 'Live Theatre' },
+    ...(isAuthenticated ? [{ href: dashboardHref, label: 'Control Center' }] : []),
+  ]
+
+  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname?.startsWith(href))
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className="container mx-auto px-4 md:px-6">
-        <div className="flex h-20 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="relative h-14 w-56">
-              <Image 
-                src="/assets/images/image.png" 
-                alt="CUNGURA Logo" 
-                fill
-                className="object-contain transition-transform group-hover:scale-105 duration-300"
-                priority
-              />
-            </div>
-          </Link>
+        <div className="flex h-20 items-center justify-between gap-6">
+          <BrandLogo />
 
-          {/* Navigation */}
-          <nav className="hidden lg:flex items-center gap-10">
-            <Link href="/" className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
-              The Stage
-            </Link>
-            <Link href="/browse" className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-all">
-              Inventory
-            </Link>
-            <Link href="/events" className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-all">
-              Live Theatre
-            </Link>
-            {isAuthenticated && (
-              <Link href={user?.userType === 'SELLER' ? '/seller/dashboard' : '/buyer/dashboard'} className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-all">
-                Control Center
+          <nav className="hidden items-center gap-9 lg:flex">
+            {links.map(link => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`relative py-2 text-sm font-medium transition-colors ${
+                  isActive(link.href) ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {link.label}
+                {isActive(link.href) && (
+                  <span className="absolute -bottom-0.5 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-primary" />
+                )}
               </Link>
-            )}
+            ))}
           </nav>
 
-          {/* Actions */}
-          <div className="flex items-center gap-6">
-            <button className="text-slate-400 hover:text-primary transition-colors">
-              <Search className="h-5 w-5" />
+          <div className="flex items-center gap-3">
+            <button
+              aria-label="Search"
+              className="hidden h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:flex"
+            >
+              <Search className="h-[18px] w-[18px]" />
             </button>
-            
+
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-3 px-2 hover:bg-transparent focus-visible:ring-0">
-                    <div className="hidden md:block text-right">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-800 leading-none mb-1">{user?.name}</p>
-                      <p className="text-[8px] font-black uppercase tracking-[0.2em] text-primary leading-none opacity-70">{user?.userType}</p>
-                    </div>
-                    <div className="w-10 h-10 bg-slate-50 border border-slate-100 rounded-sm flex items-center justify-center group-hover:border-primary transition-all">
-                      <User className="w-5 h-5 text-slate-400" />
-                    </div>
-                  </Button>
+                  <button className="flex items-center gap-3 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-secondary md:pl-4">
+                    <span className="hidden text-right md:block">
+                      <span className="block text-sm font-medium leading-tight text-foreground">{user?.name}</span>
+                      <span className="block text-xs capitalize leading-tight text-muted-foreground">
+                        {user?.userType?.toLowerCase()}
+                      </span>
+                    </span>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-primary">
+                      <User className="h-[18px] w-[18px]" />
+                    </span>
+                  </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-white border-none shadow-2xl rounded-sm p-2 mt-2">
-                  <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-2">Account Registry</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-slate-50" />
+                <DropdownMenuContent align="end" className="mt-2 w-56 rounded-2xl border-border p-2 shadow-xl">
+                  <DropdownMenuLabel className="px-3 py-2 text-xs font-medium text-muted-foreground">My account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href={user?.userType === 'SELLER' ? '/seller/dashboard' : '/buyer/dashboard'} className="text-[10px] font-black uppercase tracking-widest p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 focus:bg-slate-50 transition-all rounded-none">
+                    <Link href={dashboardHref} className="flex cursor-pointer items-center gap-3 rounded-xl p-3 text-sm">
+                      <LayoutDashboard className="h-4 w-4" />
                       Command Center
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={logout} className="text-[10px] font-black uppercase tracking-widest p-3 flex items-center gap-3 text-primary cursor-pointer hover:bg-red-50 focus:bg-red-50 transition-all rounded-none">
-                    <LogOut className="w-4 h-4" />
+                  <DropdownMenuItem
+                    onClick={logout}
+                    className="flex cursor-pointer items-center gap-3 rounded-xl p-3 text-sm text-destructive focus:text-destructive"
+                  >
+                    <LogOut className="h-4 w-4" />
                     Logout
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="flex items-center gap-3">
-                <Link href="/auth/login" className="hidden sm:block text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary transition-all px-4">
+              <>
+                <Link
+                  href="/auth/login"
+                  className="hidden px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
+                >
                   Sign In
                 </Link>
-                <Link href="/auth/register">
-                  <Button className="bg-primary hover:bg-slate-800 text-white rounded-sm px-8 font-black uppercase tracking-widest text-[10px] h-12 shadow-lg shadow-primary/20 transition-all">
+                <Button asChild className="h-11 gap-2 px-6">
+                  <Link href="/auth/register">
                     Register Port
-                  </Button>
-                </Link>
-              </div>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </>
             )}
-            
-            <button className="lg:hidden text-slate-800">
+
+            <button aria-label="Menu" className="text-foreground lg:hidden">
               <Menu className="h-6 w-6" />
             </button>
           </div>

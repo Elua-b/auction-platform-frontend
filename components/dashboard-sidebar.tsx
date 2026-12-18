@@ -1,23 +1,23 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
-import { usePathname } from 'next/navigation'
-import { 
-  LayoutDashboard, 
-  Package, 
-  Gavel, 
-  Calendar, 
-  Settings, 
-  LogOut, 
-  User, 
-  Heart, 
+import { usePathname, useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
+import {
+  LayoutDashboard,
+  Package,
+  Gavel,
+  Calendar,
+  LogOut,
   ShoppingBag,
-  PlusCircle,
-  TrendingUp,
-  ChevronRight
+  Plus,
+  Store,
+  Search,
+  type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { BrandLogo } from '@/components/brand-logo'
+import { cn } from '@/lib/utils'
 
 interface SidebarProps {
   user: {
@@ -26,124 +26,130 @@ interface SidebarProps {
     userType: string
   } | null
   onLogout: () => void
+  /** Render inside the mobile menu instead of as the fixed desktop column */
+  mobile?: boolean
+  onNavigate?: () => void
 }
 
-export default function DashboardSidebar({ user, onLogout }: SidebarProps) {
-  const pathname = usePathname()
-  const AuctionHubRed = '#e35b5a'
+interface NavLink {
+  label: string
+  icon: LucideIcon
+  href: string
+}
 
-  const isActive = (path: string) => pathname === path
-
-  const buyerLinks = [
-    { label: 'Dashboard', icon: LayoutDashboard, href: '/buyer/dashboard' },
-    { label: 'Live Events', icon: Calendar, href: '/buyer/dashboard?tab=events' },
-    { label: 'Products', icon: Package, href: '/buyer/dashboard?tab=products' },
-    { label: 'My Bids', icon: Gavel, href: '/buyer/dashboard?tab=bids' },
+const LINKS: Record<string, NavLink[]> = {
+  BUYER: [
+    { label: 'Overview', icon: LayoutDashboard, href: '/buyer/dashboard' },
+    { label: 'Browse items', icon: Search, href: '/buyer/dashboard?tab=products' },
+    { label: 'Live events', icon: Calendar, href: '/buyer/dashboard?tab=events' },
+    { label: 'My bids', icon: Gavel, href: '/buyer/dashboard?tab=bids' },
     { label: 'Orders', icon: ShoppingBag, href: '/buyer/dashboard?tab=orders' },
-  ]
- 
-  const sellerLinks = [
-    { label: 'Dashboard', icon: LayoutDashboard, href: '/seller/dashboard' },
-    { label: 'Live Events', icon: Calendar, href: '/seller/dashboard?tab=events' },
-    { label: 'Products', icon: PlusCircle, href: '/seller/dashboard?tab=products' },
-    { label: 'Sales Registry', icon: ShoppingBag, href: '/seller/dashboard?tab=sales' },
-  ]
- 
-  const links = user?.userType === 'SELLER' ? sellerLinks : buyerLinks
+  ],
+  SELLER: [
+    { label: 'Overview', icon: LayoutDashboard, href: '/seller/dashboard' },
+    { label: 'Products', icon: Package, href: '/seller/dashboard?tab=products' },
+    { label: 'Auctions & events', icon: Calendar, href: '/seller/dashboard?tab=events' },
+    { label: 'Sales', icon: ShoppingBag, href: '/seller/dashboard?tab=sales' },
+  ],
+  ADMIN: [{ label: 'Overview', icon: LayoutDashboard, href: '/admin/dashboard' }],
+}
+
+function NavLinks({ links, onNavigate }: { links: NavLink[]; onNavigate?: () => void }) {
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const isActive = (href: string) => {
+    const [path, query] = href.split('?')
+    if (pathname !== path) return false
+    const tab = new URLSearchParams(query || '').get('tab')
+    return (searchParams.get('tab') || null) === tab
+  }
 
   return (
-    <aside className="w-64 h-screen sticky top-0 bg-white border-r border-slate-100 flex flex-col z-40 hidden lg:flex shadow-sm">
-      {/* Brand Header */}
-      <div className="p-8 pb-10 flex justify-center">
-        <Link href="/" className="flex flex-col items-center group relative h-16 w-48">
-          <Image 
-            src="/assets/images/image.png" 
-            alt="CUNGURA Logo" 
-            fill
-            className="object-contain transition-transform group-hover:scale-105 duration-300"
-          />
-        </Link>
+    <>
+      {links.map(link => {
+        const active = isActive(link.href)
+        return (
+          <Link
+            key={link.label}
+            href={link.href}
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
+              active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+            )}
+          >
+            <link.icon className="h-[18px] w-[18px]" />
+            {link.label}
+          </Link>
+        )
+      })}
+    </>
+  )
+}
+
+export default function DashboardSidebar({ user, onLogout, mobile, onNavigate }: SidebarProps) {
+  const role = (user?.userType || 'BUYER').toUpperCase()
+  const links = LINKS[role] || LINKS.BUYER
+  const initials = (user?.name || '?')
+    .split(' ')
+    .map(n => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+
+  return (
+    <aside
+      className={cn(
+        'flex flex-col bg-card',
+        mobile ? 'h-full w-full' : 'sticky top-0 z-40 hidden h-screen w-64 shrink-0 border-r border-border lg:flex',
+      )}
+    >
+      {!mobile && (
+        <div className="px-6 pb-4 pt-7">
+          <BrandLogo />
+        </div>
+      )}
+
+      {/* Account */}
+      <div className="mx-4 mt-2 flex items-center gap-3 rounded-2xl bg-secondary/60 p-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-foreground">{user?.name || 'My account'}</p>
+          <p className="text-xs capitalize text-muted-foreground">{role.toLowerCase()} account</p>
+        </div>
       </div>
 
-      {/* User Profile */}
-      <div className="px-6 py-4 flex flex-col items-center text-center">
-        <div className="relative mb-3">
-          <div className="w-16 h-16 bg-slate-100 flex items-center justify-center rounded-full shadow-inner relative overflow-hidden ring-4 ring-slate-50">
-            {/* If user has image use it, otherwise icon */}
-            <User className="w-8 h-8 text-slate-300" />
-            <div className="absolute inset-0 bg-slate-800/5 group-hover:bg-transparent transition-colors" />
-          </div>
-        </div>
-        <div className="space-y-1">
-          <p className="text-xs font-black text-slate-600 uppercase tracking-tight">{user?.name || 'Authorized Personnel'}</p>
-          <div className="flex items-center justify-center">
-            <div className="bg-emerald-50 px-3 py-1 rounded-full flex items-center gap-1.5 border border-emerald-100/50">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm animate-pulse"></div>
-              <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest leading-none">Online</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation Links */}
-      <nav className="flex-1 px-2 py-8 space-y-0.5 overflow-y-auto mt-4">
-        {links.map((link) => {
-          const active = isActive(link.href)
-          return (
-            <Link key={link.href} href={link.href}>
-              <div className={`
-                flex items-center justify-between px-6 py-3 transition-all duration-200 group relative
-                ${active 
-                  ? 'text-slate-800' 
-                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50/50'}
-              `}>
-                <div className="flex items-center gap-4">
-                  <link.icon className={`w-4 h-4 transition-colors ${active ? 'text-[#e35b5a]' : 'group-hover:text-slate-600'}`} />
-                  <span className={`text-[11px] font-bold tracking-wide ${active ? 'font-black' : ''}`}>{link.label}</span>
-                </div>
-                {active && (
-                  <div className="absolute right-4 w-4 h-4 bg-[#e35b5a] rounded-sm flex items-center justify-center shadow-lg shadow-[#e35b5a]/20">
-                    <PlusCircle className="w-2.5 h-2.5 text-white" />
-                  </div>
-                )}
-              </div>
-            </Link>
-          )
-        })}
-
-        <div className="pt-8 px-6">
-           <p className="text-[9px] font-black text-slate-300 uppercase tracking-[0.3em] mb-4">Operations</p>
-           <div className="space-y-2">
-             {user?.userType === 'SELLER' ? (
-                <>
-                  <Link href="/seller/products/create" className="block">
-                    <Button className="w-full bg-[#e35b5a] hover:bg-[#e35b5a]/90 text-white rounded-sm h-10 font-black uppercase tracking-widest text-[9px] gap-2 transition-all shadow-sm">
-                      <PlusCircle className="w-3.5 h-3.5" />
-                      Create Asset
-                    </Button>
-                  </Link>
-                </>
-             ) : (
-                <Link href="/browse" className="block">
-                  <Button className="w-full border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-800 rounded-sm h-10 font-black uppercase tracking-widest text-[9px] gap-2 transition-all variant-outline bg-white border">
-                    <LogOut className="w-3.5 h-3.5 rotate-180" />
-                    Browse Hub
-                  </Button>
-                </Link>
-             )}
-           </div>
-        </div>
+      <nav className="mt-6 flex-1 space-y-1 overflow-y-auto px-3">
+        <p className="mb-2 px-3.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Menu</p>
+        <Suspense fallback={null}>
+          <NavLinks links={links} onNavigate={onNavigate} />
+        </Suspense>
       </nav>
 
-      {/* Logout */}
-      <div className="p-6 border-t border-slate-50 bg-slate-50/30">
-        <Button 
+      <div className="space-y-2 border-t border-border p-4">
+        {role === 'SELLER' ? (
+          <Button asChild className="w-full gap-2">
+            <Link href="/seller/products/create" onClick={onNavigate}>
+              <Plus className="h-4 w-4" /> New product
+            </Link>
+          </Button>
+        ) : (
+          <Button asChild variant="outline" className="w-full gap-2">
+            <Link href="/" onClick={onNavigate}>
+              <Store className="h-4 w-4" /> Visit marketplace
+            </Link>
+          </Button>
+        )}
+        <Button
           onClick={onLogout}
-          variant="ghost" 
-          className="w-full justify-start text-slate-400 hover:text-[#e35b5a] hover:bg-[#e35b5a]/5 rounded-sm font-black uppercase tracking-widest text-[9px] gap-3 h-10 group transition-all"
+          variant="ghost"
+          className="w-full justify-start gap-3 rounded-xl text-sm text-muted-foreground hover:bg-destructive/5 hover:text-destructive"
         >
-          <LogOut className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          Logout
+          <LogOut className="h-4 w-4" />
+          Log out
         </Button>
       </div>
     </aside>

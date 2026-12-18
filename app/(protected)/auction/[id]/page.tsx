@@ -240,10 +240,9 @@ export default function AuctionDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950">
-        <Header user={user} onLogout={handleLogout} />
+      <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
-          <p className="text-slate-400">Loading...</p>
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     )
@@ -251,10 +250,9 @@ export default function AuctionDetailsPage() {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-slate-950">
-        <Header user={user} onLogout={handleLogout} />
+      <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
-          <p className="text-slate-400">Product not found</p>
+          <p className="text-muted-foreground">Product not found</p>
         </div>
       </div>
     )
@@ -264,14 +262,13 @@ export default function AuctionDetailsPage() {
   const isWishlisted = watchlist.includes(product.id)
 
   return (
-    <div className="min-h-screen bg-background text-white">
-      <Header user={user} onLogout={handleLogout} />
+    <div className="min-h-screen bg-background text-foreground">
 
       <main className="container mx-auto px-4 py-12">
         {/* Navigation */}
         <div className="mb-12">
           <Link href="/buyer/dashboard">
-            <Button variant="outline" className="text-white border-border hover:bg-white hover:text-black transition-all rounded-none font-black uppercase tracking-widest text-[10px] h-10 px-6">
+            <Button variant="outline" className="text-foreground border-border hover:bg-white hover:text-foreground transition-all font-semibold text-xs h-10 px-6">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Return to Control Center
             </Button>
@@ -281,10 +278,10 @@ export default function AuctionDetailsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           {/* Asset Visuals */}
           <div className="lg:col-span-1">
-            <Card className="bg-card border-border overflow-hidden sticky top-24 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] rounded-none">
-              <div className="h-[450px] bg-black flex items-center justify-center p-8 border-b border-border relative overflow-hidden group">
+            <Card className="bg-card border-border overflow-hidden sticky top-24 shadow-lg shadow-foreground/5 rounded-xl">
+              <div className="h-[450px] bg-gradient-to-br from-primary to-ink flex items-center justify-center p-8 border-b border-border relative overflow-hidden group">
                 {product.image ? (
-                  <img src={product.image || "/placeholder.svg"} alt={product.title} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" />
+                  <img src={product.image || "/placeholder.svg"} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700" />
                 ) : (
                   <div className="text-muted-foreground/10">
                     <Zap className="w-32 h-32" />
@@ -292,8 +289,8 @@ export default function AuctionDetailsPage() {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
                 <div className="absolute bottom-6 left-6 right-6">
-                   <p className="text-[8px] font-black text-primary uppercase tracking-[0.4em] mb-2">High-Resolution Reference</p>
-                   <h2 className="text-xl font-black text-white uppercase tracking-tighter">{product.title}</h2>
+                   <p className="text-[11px] font-semibold text-primary uppercase tracking-wider mb-2">High-Resolution Reference</p>
+                   <h2 className="text-xl text-white">{product.title}</h2>
                 </div>
               </div>
 
@@ -301,13 +298,13 @@ export default function AuctionDetailsPage() {
                 <Button
                   onClick={toggleWatchlist}
                   variant="outline"
-                  className="w-full text-white border-border hover:bg-white hover:text-black rounded-none font-black uppercase tracking-widest text-[9px] h-12 transition-all"
+                  className="w-full text-foreground border-border hover:bg-white hover:text-foreground font-semibold uppercase tracking-wider text-[11px] h-12 transition-all"
                 >
                   <Heart className={`w-4 h-4 mr-2 ${isWishlisted ? 'fill-primary text-primary' : ''}`} />
                   {isWishlisted ? 'IN COLLECTIONS' : 'SAVE TO LIST'}
                 </Button>
 
-                <Button variant="outline" className="w-full text-white border-border hover:bg-white hover:text-black rounded-none font-black uppercase tracking-widest text-[9px] h-12 transition-all">
+                <Button variant="outline" className="w-full text-foreground border-border hover:bg-white hover:text-foreground font-semibold uppercase tracking-wider text-[11px] h-12 transition-all">
                   <Share2 className="w-4 h-4 mr-2" />
                   BROADCAST
                 </Button>
@@ -322,24 +319,24 @@ export default function AuctionDetailsPage() {
               <div className="space-y-4">
                  <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-primary animate-pulse"></div>
-                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Asset Ref: {product.id.slice(0,8).toUpperCase()}</p>
+                    <p className="text-xs font-semibold text-primary">Asset Ref: {product.id.slice(0,8).toUpperCase()}</p>
                  </div>
-                <h1 className="text-5xl font-black text-white uppercase tracking-tighter leading-tight">{product.title}</h1>
+                <h1 className="text-5xl text-foreground leading-tight">{product.title}</h1>
                 
                 {auction && (
                   <div className="flex gap-3">
                     <Badge
-                      className={`rounded-none px-4 py-1.5 font-black uppercase tracking-widest text-[9px] ${
+                      className={`rounded-full px-4 py-1.5 font-semibold uppercase tracking-wider text-[11px] ${
                         auction.status === 'ACTIVE'
-                          ? 'bg-primary text-white animate-pulse'
+                          ? 'bg-primary text-primary-foreground'
                           : auction.status === 'UPCOMING'
-                            ? 'bg-white text-black'
+                            ? 'bg-white text-foreground'
                             : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       {auction.status === 'ACTIVE' ? 'LIVE NOW' : auction.status}
                     </Badge>
-                    <Badge variant="outline" className="rounded-none px-4 border-border text-muted-foreground uppercase tracking-widest text-[9px] font-black">
+                    <Badge variant="outline" className="rounded-xl px-4 border-border text-muted-foreground uppercase tracking-wider text-[11px] font-semibold">
                        Timed Direct Acquisition
                     </Badge>
                   </div>
@@ -347,29 +344,29 @@ export default function AuctionDetailsPage() {
               </div>
               
               {auction?.status === 'ACTIVE' && bids.length > 0 && bids[0].userId === user?.id && (
-                <div className="bg-primary/10 border border-primary p-4 rounded-none animate-bounce">
-                   <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">CURRENTLY UNDER YOUR CONTROL</p>
+                <div className="bg-primary/10 border border-primary p-4 rounded-xl animate-bounce">
+                   <p className="text-xs font-semibold text-primary">CURRENTLY UNDER YOUR CONTROL</p>
                 </div>
               )}
             </div>
 
             {/* Asset Narrative */}
             <div className="space-y-4">
-              <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">Strategic Profile</h2>
-              <p className="text-lg font-medium text-white leading-relaxed max-w-3xl">{product.description}</p>
+              <h2 className="text-xs text-muted-foreground">Strategic Profile</h2>
+              <p className="text-lg font-medium text-foreground leading-relaxed max-w-3xl">{product.description}</p>
             </div>
 
             {/* Acquisition Data */}
             {auction && (
               <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-6">
-                <Card className="md:col-span-7 bg-card border-border p-10 rounded-none shadow-2xl relative overflow-hidden border-l-4 border-l-primary flex flex-col justify-between min-h-[300px]">
+                <Card className="md:col-span-7 bg-card border-border p-10 rounded-xl shadow-2xl relative overflow-hidden border-l-4 border-l-primary flex flex-col justify-between min-h-[300px]">
                   <div className="absolute top-0 right-0 p-4">
-                     <TrendingUp className="w-12 h-12 text-white/5" />
+                     <TrendingUp className="w-12 h-12 text-foreground/5" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-4">Current Valuation</p>
-                    <p className="text-7xl font-black text-white tracking-tighter mb-2">{formatCurrency(highestBid)}</p>
-                     <div className="flex items-center gap-2 text-primary text-[10px] font-black uppercase tracking-widest">
+                    <p className="text-xs font-semibold text-muted-foreground mb-4">Current Valuation</p>
+                    <p className="break-words font-serif text-5xl md:text-6xl text-foreground tracking-tight mb-2">{formatCurrency(highestBid)}</p>
+                     <div className="flex items-center gap-2 text-primary text-xs font-semibold">
                         <Zap className="w-3 h-3 fill-primary" />
                         <span>Real-time Dynamic Pricing</span>
                      </div>
@@ -377,15 +374,15 @@ export default function AuctionDetailsPage() {
 
                   <div className="grid grid-cols-2 gap-8 mt-12 pt-8 border-t border-white/5">
                      <div className="space-y-1">
-                        <p className="text-muted-foreground text-[8px] uppercase font-black tracking-[0.3em]">Lifecycle Start</p>
-                        <div className="flex items-center gap-3 text-white font-black uppercase tracking-tighter text-sm">
+                        <p className="text-muted-foreground text-[11px] uppercase font-semibold tracking-wider">Lifecycle Start</p>
+                        <div className="flex items-center gap-3 text-foreground font-semibold tracking-tight text-sm">
                            <Calendar className="w-3 h-3 text-primary" />
                            {new Date(auction.startTime).toLocaleString()}
                         </div>
                      </div>
                      <div className="space-y-1">
-                        <p className="text-muted-foreground text-[8px] uppercase font-black tracking-[0.3em]">Termination Phase</p>
-                        <div className="flex items-center gap-3 text-white font-black uppercase tracking-tighter text-sm">
+                        <p className="text-muted-foreground text-[11px] uppercase font-semibold tracking-wider">Termination Phase</p>
+                        <div className="flex items-center gap-3 text-foreground font-semibold tracking-tight text-sm">
                            <Clock className="w-3 h-3 text-primary" />
                            {new Date(auction.endTime).toLocaleString()}
                         </div>
@@ -393,21 +390,21 @@ export default function AuctionDetailsPage() {
                   </div>
                 </Card>
 
-                <Card className="md:col-span-5 bg-black border-border p-10 rounded-none flex flex-col items-center justify-center text-center shadow-inner">
+                <Card className="md:col-span-5 bg-ink border-border p-10 rounded-xl flex flex-col items-center justify-center text-center shadow-inner">
                   <Timer className="w-10 h-10 text-primary mb-6 animate-pulse" />
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-4">PHASE TERMINATION</p>
-                  <p className={`text-3xl font-black tracking-tighter uppercase ${timeRemaining.includes('Starts') ? 'text-white' : 'text-primary'}`}>
+                  <p className="text-xs font-semibold text-muted-foreground mb-4">PHASE TERMINATION</p>
+                  <p className={`text-3xl font-semibold tracking-tight ${timeRemaining.includes('Starts') ? 'text-white' : 'text-primary'}`}>
                     {timeRemaining}
                   </p>
                   {auctionMessage && (
-                    <p className="mt-4 text-white/40 text-[9px] font-black uppercase tracking-widest">
+                    <p className="mt-4 text-white/40 text-[11px] font-semibold uppercase tracking-wider">
                       // {auctionMessage}
                     </p>
                   )}
                   {bids.length > 0 && (
                     <div className="mt-8 px-6 py-2 bg-white/5 border border-white/10 rounded-full flex items-center gap-4">
-                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">SECURE BIDS</span>
-                      <span className="text-white font-black text-sm">{bids.length}</span>
+                      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">SECURE BIDS</span>
+                      <span className="text-foreground font-semibold text-sm">{bids.length}</span>
                     </div>
                   )}
                 </Card>
@@ -416,30 +413,30 @@ export default function AuctionDetailsPage() {
 
             {/* Bidding Control Panel */}
             {auction && (
-              <Card className="bg-card border-border p-10 rounded-none shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)]">
+              <Card className="bg-card border-border p-10 rounded-xl shadow-lg shadow-foreground/5">
                 <div className="flex items-center gap-4 mb-10">
                     <div className="h-px bg-primary flex-1"></div>
-                    <h2 className="text-[10px] font-black text-primary uppercase tracking-[0.4em] px-4">Authorized Bidding Theatre</h2>
+                    <h2 className="text-xs text-primary px-4">Authorized Bidding Theatre</h2>
                     <div className="h-px bg-primary flex-1"></div>
                 </div>
 
                 {error && (
-                  <Alert variant="destructive" className="mb-8 rounded-none border-primary bg-primary/10">
+                  <Alert variant="destructive" className="mb-8 rounded-xl border-primary bg-primary/10">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertDescription className="font-black uppercase tracking-widest text-[10px]">{error}</AlertDescription>
+                    <AlertDescription className="font-semibold text-xs">{error}</AlertDescription>
                   </Alert>
                 )}
 
                 {success && (
-                  <Alert className="mb-8 bg-white border-white rounded-none">
-                    <AlertDescription className="text-black font-black uppercase tracking-widest text-[10px]">{success}</AlertDescription>
+                  <Alert className="mb-8 bg-white border-white rounded-xl">
+                    <AlertDescription className="text-foreground font-semibold text-xs">{success}</AlertDescription>
                   </Alert>
                 )}
 
                 {auction.status === 'ACTIVE' ? (
                   <form onSubmit={handlePlaceBid} className="space-y-10">
                     <div className="relative">
-                      <label className="block text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-4">
+                      <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-4">
                         Capital Deployment (MIN: {formatCurrency(highestBid + 1)})
                       </label>
                       <div className="relative">
@@ -450,10 +447,10 @@ export default function AuctionDetailsPage() {
                           placeholder={`${(highestBid + 1)}`}
                           value={bidAmount}
                           onChange={(e) => setBidAmount(e.target.value)}
-                          className="bg-black border-border rounded-none h-20 text-4xl font-black tracking-tighter px-8 text-white focus:border-primary transition-all pr-32"
+                          className="bg-secondary/60 border-border rounded-xl h-20 text-4xl font-semibold tracking-tight px-8 text-foreground focus:border-primary transition-all pr-32"
                         />
                         <div className="absolute right-6 top-1/2 -translate-y-1/2">
-                           <p className="text-[10px] font-black text-muted-foreground">RWF</p>
+                           <p className="text-xs font-semibold text-muted-foreground">RWF</p>
                         </div>
                       </div>
                     </div>
@@ -461,14 +458,14 @@ export default function AuctionDetailsPage() {
                     <Button
                       type="submit"
                       disabled={placing || !bidAmount}
-                      className="w-full bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest text-xs rounded-none h-20 shadow-2xl shadow-primary/30 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                      className="w-full bg-primary hover:bg-primary/90 text-white font-semibold text-xs h-20 shadow-2xl shadow-primary/30 transition-all hover:scale-[1.01] active:scale-[0.99]"
                     >
                       {placing ? 'AUTHORIZING TRANSACTION...' : 'COMMIT SECURE BID'}
                     </Button>
                   </form>
                 ) : (
-                  <div className="p-10 bg-black border border-white/5 rounded-none text-center">
-                    <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] italic">
+                  <div className="p-10 bg-ink border border-white/5 rounded-xl text-center">
+                    <p className="text-muted-foreground text-xs font-semibold">
                       // {auction.status === 'UPCOMING' 
                         ? 'ACCESS PENDING SYSTEM INITIALIZATION' 
                         : 'DIRECT ACQUISITION PHASE TERMINATED'}
@@ -482,29 +479,29 @@ export default function AuctionDetailsPage() {
             {bids.length > 0 && (
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
-                    <h2 className="text-[10px] font-black text-white uppercase tracking-[0.4em] pr-4">Transaction History</h2>
+                    <h2 className="text-xs text-foreground pr-4">Transaction History</h2>
                     <div className="h-px bg-white/10 flex-1"></div>
                 </div>
                 <div className="space-y-4 max-h-[500px] overflow-y-auto custom-scrollbar pr-4">
                   {[...bids].reverse().map((bid, index) => (
                     <div
                       key={bid.id}
-                      className={`flex items-center justify-between p-6 bg-card border border-border group hover:border-white transition-all rounded-none ${index === 0 ? 'border-primary shadow-lg shadow-primary/5' : ''}`}
+                      className={`flex items-center justify-between p-6 bg-card border border-border group hover:border-white transition-all rounded-xl ${index === 0 ? 'border-primary shadow-lg shadow-primary/5' : ''}`}
                     >
                       <div className="flex items-center gap-6">
-                        <div className={`w-10 h-10 flex items-center justify-center font-black rounded-none border ${index === 0 ? 'bg-primary border-primary text-white' : 'bg-black border-border text-muted-foreground'}`}>
+                        <div className={`w-10 h-10 flex items-center justify-center font-semibold rounded-xl border ${index === 0 ? 'bg-primary border-primary text-white' : 'bg-ink border-border text-muted-foreground'}`}>
                            {bids.length - index}
                         </div>
                         <div>
-                          <p className="text-white font-black uppercase tracking-widest text-[10px] group-hover:text-primary transition-colors">{bid.user?.name || 'ANONYMOUS ENTITY'}</p>
-                          <p className="text-[9px] text-muted-foreground uppercase tracking-widest mt-1">
+                          <p className="text-foreground font-semibold text-xs group-hover:text-primary transition-colors">{bid.user?.name || 'ANONYMOUS ENTITY'}</p>
+                          <p className="text-[11px] text-muted-foreground uppercase tracking-wider mt-1">
                             {formatDistanceToNow(new Date(bid.createdAt), {
                               addSuffix: true,
                             }).toUpperCase()}
                           </p>
                         </div>
                       </div>
-                      <p className={`text-xl font-black tracking-tighter ${index === 0 ? 'text-primary' : 'text-white'}`}>{formatCurrency(bid.amount)}</p>
+                      <p className={`text-xl font-semibold tracking-tight ${index === 0 ? 'text-primary' : 'text-foreground'}`}>{formatCurrency(bid.amount)}</p>
                     </div>
                   ))}
                 </div>
@@ -516,35 +513,35 @@ export default function AuctionDetailsPage() {
 
       {/* Terminal Overlay (Winner) */}
       {winnerData && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-xl animate-fadeIn p-4">
-          <div className="bg-card border-4 border-primary p-12 rounded-none shadow-[0_0_100px_rgba(255,0,0,0.2)] max-w-lg w-full text-center relative overflow-hidden">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/95 backdrop-blur-xl animate-fadeIn p-4">
+          <div className="bg-card border-4 border-primary p-12 rounded-xl shadow-lg shadow-foreground/5 max-w-lg w-full text-center relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-primary animate-pulse"></div>
             <Zap className="w-20 h-20 text-primary mx-auto mb-8 animate-bounce" />
-            <h2 className="text-5xl font-black text-white mb-4 uppercase tracking-tighter">
+            <h2 className="text-5xl text-foreground mb-4">
                {winnerData.id === user?.id ? "ACQUIRED" : "PHASE ENDED"}
             </h2>
-            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-10">Official Synchronization Result</p>
+            <p className="text-xs font-semibold text-muted-foreground mb-10">Official Synchronization Result</p>
             
-            <div className="bg-black border border-border p-8 mb-10 text-left space-y-6">
+            <div className="bg-ink border border-border p-8 mb-10 text-left space-y-6">
                <div className="flex justify-between items-center border-b border-white/5 pb-4">
-                  <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">AUTHORITY</span>
-                  <span className="text-white font-black uppercase tracking-tighter text-lg">{winnerData.name}</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">AUTHORITY</span>
+                  <span className="text-white font-semibold tracking-tight text-lg">{winnerData.name}</span>
                </div>
                <div className="flex justify-between items-center">
-                  <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">FINAL VALUATION</span>
-                  <span className="text-4xl font-black text-primary tracking-tighter">{formatCurrency(winnerData.amount)}</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">FINAL VALUATION</span>
+                  <span className="text-4xl font-semibold text-primary tracking-tight">{formatCurrency(winnerData.amount)}</span>
                </div>
             </div>
 
             {winnerData.id === user?.id && (
                <div className="mb-10 p-4 bg-primary/20 border border-primary animate-pulse">
-                  <p className="text-primary font-black uppercase tracking-[0.2em] text-xs">// SUCCESS: ASSET CONTROL TRANSFERRED</p>
+                  <p className="text-primary font-semibold text-xs">// SUCCESS: ASSET CONTROL TRANSFERRED</p>
                </div>
             )}
             
             <Button 
               onClick={() => setWinnerData(null)}
-              className="w-full bg-primary hover:bg-white hover:text-black text-white font-black uppercase tracking-widest text-xs h-16 rounded-none transition-all"
+              className="w-full bg-primary hover:bg-white hover:text-foreground text-white font-semibold text-xs h-16 transition-all"
             >
               ACKNOWLEDGE & PROCEED
             </Button>

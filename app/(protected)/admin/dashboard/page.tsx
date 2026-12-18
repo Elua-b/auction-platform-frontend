@@ -106,28 +106,28 @@ export default function AdminDashboard() {
   const sellerCount = users.filter((u) => u.userType === 'SELLER').length
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] p-8 md:p-12 text-slate-800">
+    <div className="min-h-screen bg-secondary p-8 md:p-12 text-foreground">
       <main className="mx-auto max-w-7xl space-y-12">
         {/* Welcome Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-3">
-               <div className="h-px w-6 bg-[#e35b5a]"></div>
-               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Institutional Protocol</span>
+               <div className="h-px w-6 bg-primary"></div>
+               <span className="text-xs font-semibold text-muted-foreground leading-none">Institutional Protocol</span>
             </div>
-            <h1 className="text-3xl font-black uppercase tracking-tighter text-slate-800 leading-none">Admin Control</h1>
+            <h1 className="text-3xl text-foreground leading-none">Admin Control</h1>
           </div>
-          <div className="flex gap-2 text-[10px] items-center bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-              <span className="text-slate-400 uppercase font-bold tracking-widest">CUNGURA</span>
-              <span className="text-slate-200">/</span>
-              <span className="text-[#e35b5a] font-black uppercase tracking-widest">Global Control</span>
+          <div className="flex gap-2 text-xs items-center bg-white px-4 py-2 rounded-full shadow-sm border border-stone-100">
+              <span className="text-muted-foreground font-bold">CUNGURA</span>
+              <span className="text-stone-200">/</span>
+              <span className="text-primary font-semibold">Global Control</span>
           </div>
         </div>
 
         {error && (
           <Alert variant="destructive" className="bg-red-50 border-red-100 text-primary rounded-sm shadow-sm p-6 mb-8">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="text-[10px] font-black uppercase tracking-widest ml-2">{error}</AlertDescription>
+            <AlertDescription className="text-xs font-semibold ml-2">{error}</AlertDescription>
           </Alert>
         )}
 
@@ -139,18 +139,15 @@ export default function AdminDashboard() {
             { label: 'Active Theatre', value: analytics?.totalAuctions || '0', sub: 'Bidding Nodes', icon: BarChart3 },
             { label: 'Platform Yield', value: formatCurrency(analytics?.totalRevenue || 0), sub: 'Gross Volume', icon: BarChart3 }
           ].map((stat, idx) => (
-            <Card key={idx} className="bg-white border-none rounded-sm shadow-sm overflow-hidden group hover:shadow-md transition-all">
-              <div className="h-20 bg-[#e35b5a] flex items-center justify-center relative">
-                <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center ring-4 ring-white/10 group-hover:scale-110 transition-transform">
-                   <stat.icon className="w-6 h-6 text-white" />
-                </div>
-              </div>
-              <div className="p-6 text-center">
-                <p className="text-3xl font-black text-slate-800 tracking-tighter mb-1 leading-none">{stat.value}</p>
-                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">{stat.label}</p>
-                <p className="text-[8px] font-bold uppercase tracking-widest text-[#e35b5a] opacity-80">{stat.sub}</p>
-              </div>
+            <Card key={idx} className="surface group flex items-center gap-4 p-6 transition-shadow hover:shadow-lg">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-primary transition-transform group-hover:scale-105">
+                <stat.icon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-serif text-3xl leading-none text-foreground">{stat.value}</span>
+                <span className="mt-1.5 block text-sm text-muted-foreground">{stat.label}</span>
+                <span className="mt-0.5 block text-xs text-primary/80">{stat.sub}</span>
+              </span>
             </Card>
           ))}
         </div>
@@ -158,62 +155,62 @@ export default function AdminDashboard() {
         {/* Charts Section - Shared Admin Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <Card className="bg-white border-none rounded-sm p-8 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-slate-50" />
+            <div className="absolute top-0 left-0 w-full h-1 bg-stone-50" />
             <div className="mb-8">
-               <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Flow Performance</h3>
+               <h3 className="text-xs text-muted-foreground mb-4">Flow Performance</h3>
                <div className="flex gap-8">
                   <div>
-                     <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">12,652</p>
-                     <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">API Calls</p>
+                     <p className="text-2xl font-semibold leading-none text-foreground tracking-tight">12,652</p>
+                     <p className="text-[11px] text-muted-foreground uppercase font-semibold tracking-wider mt-2">API Calls</p>
                   </div>
                   <div>
-                     <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">99.9%</p>
-                     <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Uptime</p>
+                     <p className="text-2xl font-semibold leading-none text-foreground tracking-tight">99.9%</p>
+                     <p className="text-[11px] text-muted-foreground uppercase font-semibold tracking-wider mt-2">Uptime</p>
                   </div>
                </div>
             </div>
             <div className="h-64 mt-4">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 11, fontWeight: 500, fill: 'hsl(var(--muted-foreground))'}} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{fontSize: 11, fontWeight: 500, fill: 'hsl(var(--muted-foreground))'}} />
                   <Tooltip 
                     contentStyle={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderRadius: '4px', fontSize: '10px', fontWeight: '900' }}
                   />
-                  <Line type="monotone" dataKey="value" stroke="#e35b5a" strokeWidth={4} dot={false} activeDot={{ r: 6, fill: '#e35b5a', strokeWidth: 0 }} />
+                  <Line type="monotone" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={4} dot={false} activeDot={{ r: 6, fill: "hsl(var(--chart-1))", strokeWidth: 0 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </Card>
 
           <Card className="bg-white border-none rounded-sm p-8 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-slate-50" />
+            <div className="absolute top-0 left-0 w-full h-1 bg-stone-50" />
             <div className="mb-8">
-               <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Economic Index</h3>
-               <p className="text-2xl font-black leading-none text-slate-800 tracking-tighter">Optimized</p>
-               <p className="text-[8px] text-slate-400 uppercase font-black tracking-widest mt-2">Market Stability</p>
+               <h3 className="text-xs text-muted-foreground mb-4">Economic Index</h3>
+               <p className="text-2xl font-semibold leading-none text-foreground tracking-tight">Optimized</p>
+               <p className="text-[11px] text-muted-foreground uppercase font-semibold tracking-wider mt-2">Market Stability</p>
             </div>
             <div className="h-64 mt-4">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fontSize: 9, fontWeight: 900, fill: '#94a3b8'}} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 11, fontWeight: 500, fill: 'hsl(var(--muted-foreground))'}} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{fontSize: 11, fontWeight: 500, fill: 'hsl(var(--muted-foreground))'}} />
                   <Tooltip 
-                    cursor={{ fill: '#f8fafc' }}
+                    cursor={{ fill: "hsl(var(--secondary))" }}
                     contentStyle={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', borderRadius: '4px', fontSize: '10px', fontWeight: '900' }}
                   />
-                  <Bar dataKey="value" fill="#e35b5a" radius={[2, 2, 0, 0]} barSize={8} />
+                  <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[2, 2, 0, 0]} barSize={8} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </Card>
 
           <Card className="bg-white border-none rounded-sm p-8 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
-            <div className="absolute top-0 left-0 w-full h-1 bg-slate-50" />
+            <div className="absolute top-0 left-0 w-full h-1 bg-stone-50" />
             <div className="w-full mb-8">
-               <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left mb-4">User Demographics</h3>
+               <h3 className="text-xs text-muted-foreground text-left mb-4">User Demographics</h3>
             </div>
             <div className="h-64 w-full relative mt-4">
               <ResponsiveContainer width="100%" height="100%">
@@ -227,16 +224,16 @@ export default function AdminDashboard() {
                     startAngle={90} 
                     endAngle={450}
                   >
-                    <Cell fill="#e35b5a" />
-                    <Cell fill="#334155" />
-                    <Cell fill="#94a3b8" />
+                    <Cell fill="hsl(var(--chart-1))" />
+                    <Cell fill="hsl(var(--chart-2))" />
+                    <Cell fill="hsl(var(--chart-3))" />
                   </Pie>
                   <Tooltip />
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                 <p className="text-sm font-black text-slate-800 tracking-widest leading-none mb-1">UNITS</p>
-                 <p className="text-3xl font-black text-slate-800 tracking-tighter">{users.length}</p>
+                 <p className="text-sm font-semibold text-foreground tracking-widest leading-none mb-1">UNITS</p>
+                 <p className="text-3xl font-semibold text-foreground tracking-tight">{users.length}</p>
               </div>
             </div>
           </Card>
@@ -244,22 +241,22 @@ export default function AdminDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="users" className="space-y-10">
-          <TabsList className="bg-transparent border-b border-slate-200 p-0 h-auto rounded-none flex gap-8">
+          <TabsList className="bg-transparent border-b border-stone-200 p-0 h-auto rounded-xl flex gap-8">
             <TabsTrigger 
               value="users" 
-              className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400 hover:text-slate-600"
+              className="bg-transparent px-0 py-3 text-[13px] font-semibold transition-all data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-xl shadow-none text-muted-foreground hover:text-stone-600"
             >
               Registry ({users.length})
             </TabsTrigger>
             <TabsTrigger 
               value="categories" 
-              className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400 hover:text-slate-600"
+              className="bg-transparent px-0 py-3 text-[13px] font-semibold transition-all data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-xl shadow-none text-muted-foreground hover:text-stone-600"
             >
               Taxonomy ({categories.length})
             </TabsTrigger>
             <TabsTrigger 
               value="moderation" 
-              className="bg-transparent px-0 py-3 text-[11px] font-black uppercase tracking-widest transition-all data-[state=active]:border-b-2 data-[state=active]:border-[#e35b5a] data-[state=active]:text-[#e35b5a] rounded-none shadow-none text-slate-400 hover:text-slate-600"
+              className="bg-transparent px-0 py-3 text-[13px] font-semibold transition-all data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-xl shadow-none text-muted-foreground hover:text-stone-600"
             >
               Moderation
             </TabsTrigger>
@@ -268,52 +265,52 @@ export default function AdminDashboard() {
           {/* Users Tab */}
           <TabsContent value="users" className="focus-visible:outline-none">
             <Card className="bg-white border-none overflow-hidden rounded-sm shadow-sm relative">
-                <div className="absolute top-0 left-0 w-full h-1 bg-slate-50" />
+                <div className="absolute top-0 left-0 w-full h-1 bg-stone-50" />
                 <div className="overflow-x-auto">
                     <table className="w-full">
                     <thead>
-                        <tr className="border-b border-slate-50 bg-slate-50/50">
-                        <th className="text-left p-8 text-[10px] font-black uppercase tracking-widest text-slate-400">Identity</th>
-                        <th className="text-left p-8 text-[10px] font-black uppercase tracking-widest text-slate-400">Communication</th>
-                        <th className="text-left p-8 text-[10px] font-black uppercase tracking-widest text-slate-400">Classification</th>
-                        <th className="text-left p-8 text-[10px] font-black uppercase tracking-widest text-slate-400">Registry Date</th>
-                        <th className="text-center p-8 text-[10px] font-black uppercase tracking-widest text-slate-400">Protocol</th>
+                        <tr className="border-b border-stone-50 bg-stone-50/50">
+                        <th className="text-left p-8 text-xs font-semibold text-muted-foreground">Identity</th>
+                        <th className="text-left p-8 text-xs font-semibold text-muted-foreground">Communication</th>
+                        <th className="text-left p-8 text-xs font-semibold text-muted-foreground">Classification</th>
+                        <th className="text-left p-8 text-xs font-semibold text-muted-foreground">Registry Date</th>
+                        <th className="text-center p-8 text-xs font-semibold text-muted-foreground">Protocol</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
                         {loading ? (
                         <tr>
                             <td colSpan={5} className="p-24 text-center">
-                                <div className="w-10 h-10 border-4 border-[#e35b5a] border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">Synchronizing Registry...</p>
+                                <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+                                <p className="text-xs font-semibold text-muted-foreground">Synchronizing Registry...</p>
                             </td>
                         </tr>
                         ) : users.length === 0 ? (
                         <tr>
                             <td colSpan={5} className="p-24 text-center">
-                                <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest italic leading-none">No records matching query.</p>
+                                <p className="text-xs font-semibold text-muted-foreground leading-none">No records matching query.</p>
                             </td>
                         </tr>
                         ) : (
                         users.map((u) => (
-                            <tr key={u.id} className="hover:bg-slate-50/50 transition-colors group">
+                            <tr key={u.id} className="hover:bg-stone-50/50 transition-colors group">
                             <td className="p-8">
-                                <p className="font-black text-slate-800 text-[13px] uppercase tracking-tight group-hover:text-[#e35b5a] transition-colors leading-none mb-1">{u.name}</p>
-                                <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest">ID: {u.id.substring(0, 8)}</p>
+                                <p className="font-semibold text-foreground text-[13px] tracking-tight group-hover:text-primary transition-colors leading-none mb-1">{u.name}</p>
+                                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">ID: {u.id.substring(0, 8)}</p>
                             </td>
                             <td className="p-8">
-                                <p className="text-slate-400 text-xs font-bold leading-none">{u.email}</p>
+                                <p className="text-muted-foreground text-xs font-bold leading-none">{u.email}</p>
                             </td>
                             <td className="p-8">
-                                <Badge variant="outline" className={`rounded-full px-2.5 py-0.5 font-black text-[8px] uppercase tracking-widest border-none ${
-                                    u.userType === 'ADMIN' ? 'bg-red-50 text-[#e35b5a]' : 
-                                    u.userType === 'SELLER' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'
+                                <Badge variant="outline" className={`rounded-full px-2.5 py-0.5 font-semibold text-[11px] uppercase tracking-wider border-none ${
+                                    u.userType === 'ADMIN' ? 'bg-accent text-accent-foreground' : 
+                                    u.userType === 'SELLER' ? 'bg-stone-800 text-white' : 'bg-stone-100 text-stone-600'
                                 }`}>
                                 {u.userType}
                                 </Badge>
                             </td>
                             <td className="p-8">
-                                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">
+                                <p className="text-muted-foreground text-xs font-semibold">
                                 {new Date(u.createdAt).toLocaleDateString()}
                                 </p>
                             </td>
@@ -321,7 +318,7 @@ export default function AdminDashboard() {
                                 <Button
                                 variant="outline"
                                 size="sm"
-                                className="border-slate-200 text-slate-400 hover:bg-slate-800 hover:text-white hover:border-slate-800 rounded-sm text-[10px] font-black uppercase tracking-widest px-6 h-9 transition-all bg-white"
+                                className="border-stone-200 text-muted-foreground hover:bg-primary/90 hover:text-white hover:border-stone-800 text-xs font-semibold px-6 h-9 transition-all bg-white"
                                 >
                                 Configure
                                 </Button>
@@ -339,7 +336,7 @@ export default function AdminDashboard() {
           <TabsContent value="categories" className="focus-visible:outline-none space-y-10">
             <div className="max-w-xs">
                 <Link href="/admin/categories/create">
-                  <Button className="w-full bg-[#e35b5a] hover:bg-[#e35b5a]/95 text-white font-black uppercase tracking-[0.2em] text-[10px] rounded-sm h-14 px-10 shadow-lg shadow-[#e35b5a]/20 transition-all hover:translate-y-[-2px]">
+                  <Button className="w-full bg-primary hover:bg-primary/95 text-white font-semibold text-xs h-14 px-10 shadow-lg shadow-primary/20 transition-all hover:translate-y-[-2px]">
                     <Plus className="w-4 h-4 mr-3" />
                     Expand Taxonomy
                   </Button>
@@ -349,14 +346,14 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {categories.map((category) => (
                 <Card key={category.id} className="bg-white border-none p-8 rounded-sm shadow-sm relative overflow-hidden group hover:shadow-md transition-all">
-                <div className="absolute top-0 left-0 w-1 h-full bg-slate-100 group-hover:bg-[#e35b5a] transition-colors" />
+                <div className="absolute top-0 left-0 w-1 h-full bg-stone-100 group-hover:bg-primary transition-colors" />
                 <div className="flex flex-col gap-8">
                     <div>
-                        <h3 className="font-black text-xl text-slate-800 uppercase tracking-tighter group-hover:text-[#e35b5a] transition-colors leading-none mb-3">{category.name}</h3>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed line-clamp-2">{category.description || 'Global Platform Category'}</p>
+                        <h3 className="text-xl text-foreground group-hover:text-primary transition-colors leading-none mb-3">{category.name}</h3>
+                        <p className="text-xs text-muted-foreground font-bold leading-relaxed line-clamp-2">{category.description || 'Global Platform Category'}</p>
                     </div>
                     <Link href={`/admin/categories/${category.id}`}>
-                        <Button variant="outline" size="sm" className="w-full border-slate-200 text-slate-400 hover:bg-slate-800 hover:text-white hover:border-slate-800 rounded-sm text-[9px] font-black uppercase tracking-widest h-10 transition-all bg-white">
+                        <Button variant="outline" size="sm" className="w-full border-stone-200 text-muted-foreground hover:bg-primary/90 hover:text-white hover:border-stone-800 text-[11px] font-semibold uppercase tracking-wider h-10 transition-all bg-white">
                         Modify Protocol
                         </Button>
                     </Link>
@@ -369,12 +366,12 @@ export default function AdminDashboard() {
           {/* Moderation Tab */}
           <TabsContent value="moderation" className="focus-visible:outline-none">
             <Card className="bg-white border-none p-24 text-center rounded-sm shadow-sm relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-slate-100" />
-              <div className="w-16 h-16 bg-slate-50 text-slate-200 mx-auto mb-8 flex items-center justify-center rounded-full">
+              <div className="absolute top-0 left-0 w-full h-1 bg-stone-100" />
+              <div className="w-16 h-16 bg-stone-50 text-stone-200 mx-auto mb-8 flex items-center justify-center rounded-full">
                   <AlertCircle className="w-8 h-8" />
               </div>
-              <p className="text-slate-800 font-black uppercase tracking-tighter text-xl mb-4 leading-none">Moderation Engine Offline</p>
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] max-w-sm mx-auto leading-relaxed">
+              <p className="text-foreground font-semibold tracking-tight text-xl mb-4 leading-none">Moderation Engine Offline</p>
+              <p className="text-xs text-muted-foreground font-bold max-w-sm mx-auto leading-relaxed">
                 Platform governance modules are in developmental phase. This will include product reviews, user reports, and institutional content moderation tools.
               </p>
             </Card>

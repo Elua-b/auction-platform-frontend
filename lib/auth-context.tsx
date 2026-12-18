@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null);
     try {
       const response = await fetch(
-        "https://auction-platform-backend-uvjo.onrender.com/users/login",
+        `${(process.env.NEXT_PUBLIC_API_URL || "https://auction-platform-backend-uvjo.onrender.com")}/users/login`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null);
     try {
       const response = await fetch(
-        "https://auction-platform-backend-uvjo.onrender.com/users",
+        `${(process.env.NEXT_PUBLIC_API_URL || "https://auction-platform-backend-uvjo.onrender.com")}/users`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

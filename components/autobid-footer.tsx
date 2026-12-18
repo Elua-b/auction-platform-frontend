@@ -1,88 +1,76 @@
-import Image from 'next/image'
 import React from 'react'
-import { Facebook, Twitter, Instagram, Youtube, Linkedin, Mail, Phone, Clock } from 'lucide-react'
+import Link from 'next/link'
+import { Facebook, Twitter, Instagram, Youtube, Linkedin, Mail, Phone, Clock, ArrowRight, Gavel } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { BrandLogo } from '@/components/brand-logo'
+
+const COLUMNS = [
+  { title: 'Latest Items', items: ['iPhone 15 Pro', 'MacBook M3', 'Rolex Submariner', 'Tesla Model 3', 'PlayStation 5', 'DJI Mavic 3'] },
+  { title: 'Platform', items: ['Browse', 'Live Events', 'How to Bid', 'FAQ', 'Pricing'] },
+  { title: 'Account', items: ['My Dashboard', 'Bid History', 'Seller Portal', 'Contact'] },
+]
+
+const SOCIALS = [Facebook, Twitter, Linkedin, Instagram, Youtube]
 
 export function AutoBidFooter() {
   return (
-    <footer className="bg-[#0A0A0A] text-white pt-20 pb-12 overflow-hidden">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-16 mb-20">
-          {/* Logo & Support */}
-          <div>
-            <div className="flex flex-col mb-10 group cursor-pointer relative h-20 w-64">
-              <Image 
-                src="/assets/images/image.png" 
-                alt="CUNGURA Logo" 
-                fill
-                className="object-contain"
-              />
-            </div>
-            <div className="space-y-6">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-500 mb-6">Customer support</h4>
-              <div className="space-y-4">
-                <p className="text-sm font-bold text-gray-300 leading-relaxed">
-                07884201287<br/>
-                  0788420127<br/>
-                  bugingoeloi@gmail.com<br/>
-                  <span className="text-gray-500 text-[10px] uppercase font-black tracking-widest mt-2 block">(Monday - Friday 08:00 - 18:00)</span>
-                </p>
-              </div>
-            </div>
+    <footer className="overflow-hidden">
+      {/* Call to action */}
+      <div className="bg-secondary">
+        <div className="container mx-auto flex flex-col items-center gap-6 px-4 py-12 text-center md:flex-row md:text-left md:px-6">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Gavel className="h-6 w-6" />
+          </span>
+          <div className="flex-1">
+            <h3 className="text-3xl">Ready to place your next bid?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Join thousands of collectors buying and selling through live auctions.</p>
           </div>
-
-          {/* Latest Items */}
-          <div>
-            <h4 className="text-lg font-black text-white mb-8 uppercase tracking-tight">
-              Latest Items
-            </h4>
-            <ul className="space-y-3 text-gray-400 font-bold uppercase text-[10px] tracking-widest">
-              {['iPhone 15 Pro', 'MacBook M3', 'Rolex Submariner', 'Tesla Model 3', 'PlayStation 5', 'DJI Mavic 3'].map((item) => (
-                <li key={item} className="hover:text-white cursor-pointer flex items-center gap-2 transition-colors">
-                  <span className="text-gray-600 font-black">»</span> {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* AutoBid Info */}
-          <div>
-            <h4 className="text-lg font-black text-white mb-8 uppercase tracking-tight">
-              Platform
-            </h4>
-            <ul className="space-y-3 text-gray-400 font-bold uppercase text-[10px] tracking-widest">
-              {['Browse', 'Live Events', 'How to Bid', 'FAQ', 'Pricing'].map((item) => (
-                <li key={item} className="hover:text-white cursor-pointer flex items-center gap-2 transition-colors">
-                  <span className="text-gray-600 font-black">»</span> {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Useful Information */}
-          <div>
-            <h4 className="text-lg font-black text-white mb-8 uppercase tracking-tight">
-              Account
-            </h4>
-            <ul className="space-y-3 text-gray-400 font-bold uppercase text-[10px] tracking-widest mb-10">
-              {['My Dashboard', 'Bid History', 'Seller Portal', 'Contact'].map((item) => (
-                <li key={item} className="hover:text-white cursor-pointer flex items-center gap-2 transition-colors">
-                  <span className="text-gray-600 font-black">»</span> {item}
-                </li>
-              ))}
-            </ul>
-            
-            <div className="flex gap-4 items-center">
-              <Facebook className="h-4 w-4 text-gray-400 hover:text-white cursor-pointer transition-colors" />
-              <Twitter className="h-4 w-4 text-gray-400 hover:text-white cursor-pointer transition-colors" />
-              <Linkedin className="h-4 w-4 text-gray-400 hover:text-white cursor-pointer transition-colors" />
-              <Instagram className="h-4 w-4 text-gray-400 hover:text-white cursor-pointer transition-colors" />
-              <Youtube className="h-4 w-4 text-gray-400 hover:text-white cursor-pointer transition-colors" />
-            </div>
-          </div>
+          <Button asChild size="lg" className="gap-2">
+            <Link href="/auth/register">
+              Get Started
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
+      </div>
 
-        <div className="pt-8 border-t border-gray-900/50 flex flex-col md:flex-row justify-between items-center text-[10px] font-bold uppercase tracking-[0.2em] text-gray-600">
-          <p>© 2026 AuctionHub. All Rights Reserved.</p>
+      <div className="bg-ink pb-10 pt-16 text-white">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="mb-14 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+            <div className="space-y-6">
+              <BrandLogo tone="light" />
+              <p className="max-w-xs text-sm leading-relaxed text-white/60">
+                A trusted marketplace for live and timed auctions of exceptional items.
+              </p>
+              <ul className="space-y-3 text-sm text-white/70">
+                <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-white/40" /> 07884201287 · 0788420127</li>
+                <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-white/40" /> bugingoeloi@gmail.com</li>
+                <li className="flex items-center gap-3"><Clock className="h-4 w-4 text-white/40" /> Monday – Friday, 08:00 – 18:00</li>
+              </ul>
+            </div>
+
+            {COLUMNS.map(col => (
+              <div key={col.title}>
+                <h4 className="mb-5 font-sans text-sm font-semibold text-white">{col.title}</h4>
+                <ul className="space-y-3 text-sm text-white/60">
+                  {col.items.map(item => (
+                    <li key={item} className="cursor-pointer transition-colors hover:text-white">{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/50 md:flex-row">
+            <p>© 2026 Cungura. All rights reserved.</p>
+            <div className="flex items-center gap-2">
+              {SOCIALS.map((Icon, i) => (
+                <span key={i} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 text-white/60 transition-colors hover:border-white/30 hover:text-white">
+                  <Icon className="h-4 w-4" />
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </footer>
